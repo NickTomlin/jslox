@@ -1,4 +1,3 @@
-
 interface Token {
   name: string;
 }
@@ -14,19 +13,18 @@ class Scanner {
     this.source = source;
   }
 
-  scanTokens() : Token[] {
-    return []
+  scanTokens(): Token[] {
+    return [];
   }
 }
 
-
-export async function run (source: string) {
+export function run(source: string) {
   const scanner = new Scanner(source);
   const tokens = scanner.scanTokens();
 
-  tokens.forEach(token => {
+  tokens.forEach((token) => {
     console.log(token);
-  })
+  });
 }
 
 async function runFile(filePath: string) {
@@ -41,7 +39,7 @@ async function runPrompt() {
   while (true) {
     await Deno.stdout.write(encoder.encode("> "));
     const buffer = new Uint8Array(1024);
-    const n = <number>await Deno.stdin.read(buffer);
+    const n = <number> await Deno.stdin.read(buffer);
     const input = decoder.decode(buffer.subarray(0, n)).trim();
 
     if (input.toLowerCase() === "exit") {
@@ -59,14 +57,13 @@ async function runPrompt() {
   }
 }
 
-
 async function main(args: (string | number)[]) {
   if (args.length === 0) {
     console.log("Usage: ts-node src/main.ts [arguments]");
     return;
   }
 
-  if (args.length === 1 ) {
+  if (args.length === 1) {
     await runFile(String(args[0]));
   } else {
     await runPrompt();
