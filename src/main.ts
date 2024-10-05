@@ -1,21 +1,7 @@
+import { Scanner } from "./Scanner.ts";
+
 interface Token {
   name: string;
-}
-
-class Scanner {
-  source: string;
-  tokens: string[] = [];
-  start: number = 0;
-  current: number = 0;
-  line: number = 1;
-
-  constructor(source: string) {
-    this.source = source;
-  }
-
-  scanTokens(): Token[] {
-    return [];
-  }
 }
 
 export function run(source: string) {
@@ -25,11 +11,20 @@ export function run(source: string) {
   tokens.forEach((token) => {
     console.log(token);
   });
+
+  return {
+    tokens,
+    errors: scanner.hasError(),
+  };
 }
 
 async function runFile(filePath: string) {
   const text = await Deno.readTextFile(filePath);
-  run(text);
+  const { errors } = run(text);
+
+  if (errors) {
+    Deno.exit(65);
+  }
 }
 
 async function runPrompt() {
