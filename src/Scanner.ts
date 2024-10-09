@@ -1,3 +1,4 @@
+import { Keywords } from "./Keywords.ts";
 import { Token } from "./Token.ts";
 import { TokenType } from "./TokenType.ts";
 
@@ -85,10 +86,81 @@ export class Scanner {
           this.match("=") ? TokenType.GREATER_EQUAL : TokenType.GREATER,
         );
         break;
+      
+      // whitespace
+      case ' ':
+      case '\r':
+      case '\t':
+        break;
+      case '\n':
+        this.line++;
+        break;
+
+
       default:
+        if (this.isDigit(char)) {
+          this.number();
+        } else if (this.isAlphaNumeric(char)) {
+          this.identifier();
+        } else {
         this.errors.push(`Unexpected character. ${this.line}:${char}`);
+        }
         break;
     }
+  }
+
+  isDigit(char: string): boolean {
+    return char >= "0" && char <= "9";
+  }
+
+  isAlphaNumeric(char: string): boolean {
+    return this.isAlpha(char) || this.isDigit(char);
+  }
+
+  isAlpha(char: string) {
+    return (char >= 'a' && char <= 'z') ||
+      (char >= 'A' && char <= 'Z') ||
+      char == '_';
+  }
+
+  identifier() {
+    while (this.isAlphaNumeric(this.peek())) {
+      this.advance();
+    }
+
+    const word = this.source.substring(this.start, this.current);
+    const keyword = Keywords.get(word);
+    if (keyword) {
+      this.addToken(keyword);
+    } else {
+      this.addToken(TokenType.IDENTIFIER);
+    }
+  }
+
+  number () {
+    while (this.isDigit(this.peek())) {
+      this.advance()
+    }
+
+    if (this.peek() == '.' && this.isDigit(this.peekNext())) {
+      this.advance();
+
+      while (this.isDigit(this.peek())) {
+        this.advance();
+      }
+    }
+
+    this.addToken(TokenType.NUMBER, this.source.substring(this.start, this.current));
+  }
+
+  peek(): string {
+    if (this.isAtEnd()) return '\0';
+    return this.source.charAt(this.current);
+  }
+
+  peekNext(): string {
+    if (this.isAtEnd()) return '\0';
+    return this.source.charAt(this.current + 1);
   }
 
   match(expected: string): boolean {

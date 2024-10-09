@@ -8,13 +8,9 @@ export function run(source: string) {
   const scanner = new Scanner(source);
   const tokens = scanner.scanTokens();
 
-  tokens.forEach((token) => {
-    console.log(token);
-  });
-
   return {
     tokens,
-    errors: scanner.hasError(),
+    errors: scanner.errors,
   };
 }
 
