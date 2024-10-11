@@ -104,6 +104,17 @@ export class Scanner {
         this.line++;
         break;
 
+      // comments
+      case '/':
+        if (this.match('/')) {
+          while (this.peek() != '\n' && !this.isAtEnd()) {
+            this.advance();
+          }
+        } else {
+          this.addToken(TokenType.SLASH);
+        }
+        break;
+
 
       default:
         if (this.isDigit(char)) {
