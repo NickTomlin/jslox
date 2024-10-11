@@ -1,9 +1,5 @@
 import { Scanner } from "./Scanner.ts";
 
-interface Token {
-  name: string;
-}
-
 export function run(source: string) {
   const scanner = new Scanner(source);
   const tokens = scanner.scanTokens();
@@ -42,8 +38,10 @@ async function runPrompt() {
       // For example: const result = evaluate(input);
       const result = eval(input); // Replace with your interpreter's eval function
       console.log(result);
-    } catch (error) {
-      console.error("Error:", error.message);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        console.error("Error:", error.message);
+      }
     }
   }
 }
