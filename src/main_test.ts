@@ -1,11 +1,20 @@
 import { assertEquals } from "@std/assert";
 import { run } from "./main.ts";
+import { expandGlob } from "https://deno.land/std@0.224.0/fs/expand_glob.ts";
+
+const files = expandGlob(`${import.meta.dirname}/fixtures/*`)
 
 function assertCompiles(source: string) {
   const { errors, tokens } = run(source)
-  assertEquals(0, errors.length, `Expected no errors but got: ${errors}`);
-
+  assertEquals(0, errors.length, `Expected no errors but got: ${JSON.stringify(errors)}`);
   return { errors, tokens }
+}
+
+for await (const file of files) {
+  Deno.test(`fixtures/${file.name}`, () => {
+    const source = Deno.readTextFileSync(file.path)
+    assertCompiles(source)
+  })
 }
 
 Deno.test("run", () => {
@@ -23,12 +32,4 @@ Deno.test("number", () => {
 
 Deno.test("reserved", () => {
   assertCompiles("1 or 2")
-})
-
-Deno.test("todo!", () => {
-  assertEquals(`
-And with that, we now have a complete scanner for the entire Lox lexical grammar. Fire up the REPL and type in some valid and invalid code. Does it produce the tokens you expect? Try to come up with some interesting edge cases and see if it handles them as it should.
-    https://craftinginterpreters.com/scanning.html#challenges`,
-    "nope"
-  )
 })
