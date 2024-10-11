@@ -87,8 +87,12 @@ export class Scanner {
         );
         break;
       
-      case '"':
-        this.string();
+      // strings
+      case `"`:
+        this.string(`"`);
+        break;
+      case `'`:
+        this.string(`'`)
         break;
       
       // whitespace
@@ -113,17 +117,17 @@ export class Scanner {
     }
   }
 
-  string() {
+  string(char: string) {
     let closed = false;
     while (!this.isAtEnd()) {
-      if (this.peek() == '"') {
+      if (this.peek() == char) {
         closed = true;
         this.addToken(TokenType.STRING, this.source.substring(this.start + 1, this.current - 1));
       }
       this.advance();
     }
     if (!closed) {
-      this.errors.push(`Unterminated string. ${this.line}`);
+      this.errors.push(`Unterminated ${char}. ${this.line}`);
     }
   }
 
