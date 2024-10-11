@@ -104,17 +104,21 @@ export class Scanner {
         this.line++;
         break;
 
-      // comments
+      // single line comment
       case '/':
         if (this.match('/')) {
           while (this.peek() != '\n' && !this.isAtEnd()) {
             this.advance();
           }
+          // multi-line comments
+        } else if (this.match("*")) {
+           while (!(this.match("*") && this.peekNext() != "/") && !this.isAtEnd()) {
+             this.advance()
+           }
         } else {
           this.addToken(TokenType.SLASH);
         }
         break;
-
 
       default:
         if (this.isDigit(char)) {
