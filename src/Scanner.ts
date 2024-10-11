@@ -87,6 +87,10 @@ export class Scanner {
         );
         break;
       
+      case '"':
+        this.string();
+        break;
+      
       // whitespace
       case ' ':
       case '\r':
@@ -106,6 +110,20 @@ export class Scanner {
         this.errors.push(`Unexpected character. ${this.line}:${char}`);
         }
         break;
+    }
+  }
+
+  string() {
+    let closed = false;
+    while (!this.isAtEnd()) {
+      if (this.peek() == '"') {
+        closed = true;
+        this.addToken(TokenType.STRING, this.source.substring(this.start + 1, this.current - 1));
+      }
+      this.advance();
+    }
+    if (!closed) {
+      this.errors.push(`Unterminated string. ${this.line}`);
     }
   }
 

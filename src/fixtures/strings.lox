@@ -1,0 +1,3 @@
+"hello lox!"
+1 + "hello lox"
+"hello" + "lox"
