@@ -86,35 +86,37 @@ export class Scanner {
           this.match("=") ? TokenType.GREATER_EQUAL : TokenType.GREATER,
         );
         break;
-      
+
       // strings
       case `"`:
         this.string(`"`);
         break;
       case `'`:
-        this.string(`'`)
+        this.string(`'`);
         break;
-      
+
       // whitespace
-      case ' ':
-      case '\r':
-      case '\t':
+      case " ":
+      case "\r":
+      case "\t":
         break;
-      case '\n':
+      case "\n":
         this.line++;
         break;
 
       // single line comment
-      case '/':
-        if (this.match('/')) {
-          while (this.peek() != '\n' && !this.isAtEnd()) {
+      case "/":
+        if (this.match("/")) {
+          while (this.peek() != "\n" && !this.isAtEnd()) {
             this.advance();
           }
           // multi-line comments
         } else if (this.match("*")) {
-           while (!(this.match("*") && this.peekNext() != "/") && !this.isAtEnd()) {
-             this.advance()
-           }
+          while (
+            !(this.match("*") && this.peekNext() != "/") && !this.isAtEnd()
+          ) {
+            this.advance();
+          }
         } else {
           this.addToken(TokenType.SLASH);
         }
@@ -126,7 +128,7 @@ export class Scanner {
         } else if (this.isAlphaNumeric(char)) {
           this.identifier();
         } else {
-        this.errors.push(`Unexpected character. ${this.line}:${char}`);
+          this.errors.push(`Unexpected character. ${this.line}:${char}`);
         }
         break;
     }
@@ -137,7 +139,10 @@ export class Scanner {
     while (!this.isAtEnd()) {
       if (this.peek() == char) {
         closed = true;
-        this.addToken(TokenType.STRING, this.source.substring(this.start + 1, this.current - 1));
+        this.addToken(
+          TokenType.STRING,
+          this.source.substring(this.start + 1, this.current - 1),
+        );
       }
       this.advance();
     }
@@ -155,9 +160,9 @@ export class Scanner {
   }
 
   isAlpha(char: string) {
-    return (char >= 'a' && char <= 'z') ||
-      (char >= 'A' && char <= 'Z') ||
-      char == '_';
+    return (char >= "a" && char <= "z") ||
+      (char >= "A" && char <= "Z") ||
+      char == "_";
   }
 
   identifier() {
@@ -174,12 +179,12 @@ export class Scanner {
     }
   }
 
-  number () {
+  number() {
     while (this.isDigit(this.peek())) {
-      this.advance()
+      this.advance();
     }
 
-    if (this.peek() == '.' && this.isDigit(this.peekNext())) {
+    if (this.peek() == "." && this.isDigit(this.peekNext())) {
       this.advance();
 
       while (this.isDigit(this.peek())) {
@@ -187,16 +192,19 @@ export class Scanner {
       }
     }
 
-    this.addToken(TokenType.NUMBER, this.source.substring(this.start, this.current));
+    this.addToken(
+      TokenType.NUMBER,
+      this.source.substring(this.start, this.current),
+    );
   }
 
   peek(): string {
-    if (this.isAtEnd()) return '\0';
+    if (this.isAtEnd()) return "\0";
     return this.source.charAt(this.current);
   }
 
   peekNext(): string {
-    if (this.isAtEnd()) return '\0';
+    if (this.isAtEnd()) return "\0";
     return this.source.charAt(this.current + 1);
   }
 

@@ -1,46 +1,68 @@
 #!/usr/bin/env -S deno run --allow-write
 
 interface TypeDefinition {
-    [key: string]: string
+  [key: string]: string;
 }
 
 function defineType(baseName: string, className: string, params: string) {
-    return `
-    export abstract class ${baseName} {}
-export class ${className} extends ${baseName} {
+  return `
+export class ${className} implements ${baseName} {
   constructor(${params}) {}
+  accept<R>(visitor: Visitor<R>): R {
+    return visitor.visit${className}${baseName}(this);
+  }
 }`.trim();
 }
+
 function defineAst(outputDir: string, baseName: string, types: TypeDefinition) {
-    const path = `${outputDir}/${baseName}.ts`;
+  const path = `${outputDir}/${baseName}.ts`;
 
-    const preamble = `
+  const preamble = `
+// @ts-ignore
     import { Token } from "./Token.ts";
-    `.trim()
 
-    const typeDefinitions = Object.entries(types).map(([className, params]) => {
-        return defineType(baseName, className, params);
-    }).join("\n");
-
-    return Deno.writeTextFile(path, [preamble, typeDefinitions].join("\n"));
-}
-
-export async function generate (args: string[]) {
-    if (args.length !== 1) {
-        console.error("Usage: deno run src/util/GenerateAst.ts <output directory>");
-        Deno.exit(1);
+    abstract class ${baseName} {
+        abstract accept<R>(visitor: Visitor<R>): R;
     }
 
-    const outputDir = args[0];
+    `.trim();
 
-    await defineAst(outputDir, "Expr", { 
-        Binary: "left: Expr, operator: Token, right: Expr",
-        Grouping: "expression: Expr",
-        Literal: "value: unknown",
-        Unary: "operator: Token, right: Expr",
-    })
+  const typeDefinitions = Object.entries(types).map(([className, params]) => {
+    return defineType(baseName, className, params);
+  }).join("\n");
+
+  const visitors = `
+    interface Visitor<R> {
+        ${
+    Object.keys(types).map((type) => {
+      return `visit${type}${baseName}(${baseName.toLowerCase()}: ${type}): R;`;
+    }).join("\n")
+  }
+    }
+    `;
+
+  return Deno.writeTextFile(
+    path,
+    [preamble, typeDefinitions, visitors].join("\n"),
+  );
+}
+
+export async function generate(args: string[]) {
+  if (args.length !== 1) {
+    console.error("Usage: deno run src/util/GenerateAst.ts <output directory>");
+    Deno.exit(1);
+  }
+
+  const outputDir = args[0];
+
+  await defineAst(outputDir, "Expr", {
+    Binary: "left: Expr, operator: Token, right: Expr",
+    Grouping: "expression: Expr",
+    Literal: "value: unknown",
+    Unary: "operator: Token, right: Expr",
+  });
 }
 
 if (import.meta.main) {
-  await generate(Deno.args)
+  await generate(Deno.args);
 }
