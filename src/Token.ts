@@ -1,22 +1,12 @@
 import { TokenType } from "./TokenType.ts";
 
 export class Token {
-  readonly type: TokenType;
-  readonly lexeme: string;
-  readonly literal: string | null;
-  readonly line: number;
-
   constructor(
-    type: TokenType,
-    lexeme: string,
-    literal: string | null,
-    line: number,
-  ) {
-    this.type = type;
-    this.lexeme = lexeme;
-    this.literal = literal;
-    this.line = line;
-  }
+    public readonly type: TokenType,
+    public readonly lexeme: string,
+    public readonly literal: string | null,
+    public readonly line: number,
+  ) {}
 
   toString(): string {
     return `${this.type} ${this.lexeme} ${this.literal}`;
