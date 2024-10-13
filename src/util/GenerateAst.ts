@@ -5,9 +5,14 @@ interface TypeDefinition {
 }
 
 function defineType(baseName: string, className: string, params: string) {
+  // allows us to take advantage of shorthand parameter properties
+  // https://www.typescriptlang.org/docs/handbook/2/classes.html#parameter-properties
+  const transformedParams = params.split(",").map(
+    (param) => `public readonly ${param}`,
+  ).join(", ");
   return `
 export class ${className} implements ${baseName} {
-  constructor(${params}) {}
+  constructor(${transformedParams}) {}
   accept<R>(visitor: Visitor<R>): R {
     return visitor.visit${className}${baseName}(this);
   }
@@ -21,7 +26,7 @@ function defineAst(outputDir: string, baseName: string, types: TypeDefinition) {
 // @ts-ignore
     import { Token } from "./Token.ts";
 
-    abstract class ${baseName} {
+    export abstract class ${baseName} {
         abstract accept<R>(visitor: Visitor<R>): R;
     }
 
@@ -32,7 +37,7 @@ function defineAst(outputDir: string, baseName: string, types: TypeDefinition) {
   }).join("\n");
 
   const visitors = `
-    interface Visitor<R> {
+    export interface Visitor<R> {
         ${
     Object.keys(types).map((type) => {
       return `visit${type}${baseName}(${baseName.toLowerCase()}: ${type}): R;`;
