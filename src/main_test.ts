@@ -36,10 +36,3 @@ Deno.test("number", () => {
 Deno.test("reserved", () => {
   assertCompiles("1 or 2");
 });
-
-Deno.test("todo", () =>
-  assertEquals(
-    true,
-    false,
-    "Visitors??? https://craftinginterpreters.com/representing-code.html#visitors-for-expressions",
-  ));

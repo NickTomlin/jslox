@@ -4,6 +4,7 @@ import { Token } from "./Token.ts";
 export abstract class Expr {
   abstract accept<R>(visitor: Visitor<R>): R;
 }
+
 export class Binary implements Expr {
   constructor(
     public readonly left: Expr,

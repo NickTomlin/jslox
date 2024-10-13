@@ -7,7 +7,6 @@ import {
   type Visitor,
 } from "./Expr.ts";
 
-
 export class AstPrinter implements Visitor<string> {
   print(expr: Expr): string {
     return expr.accept(this);
@@ -31,8 +30,8 @@ export class AstPrinter implements Visitor<string> {
   }
 
   parenthesize(name: string, ...exprs: Expr[]) {
-    exprs.map((exp) => " " + exp.accept(this));
-    return [`(${name}`, , ")"].join("");
+    const printedExpers = exprs.map((exp) => " " + exp.accept(this));
+    return [`(${name}`, ...printedExpers , ")"].join("");
   }
 }
 

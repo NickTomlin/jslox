@@ -22,6 +22,16 @@ export class ${className} implements ${baseName} {
 function defineAst(outputDir: string, baseName: string, types: TypeDefinition) {
   const path = `${outputDir}/${baseName}.ts`;
 
+  /**
+   * As written, this doesn't work great for a TS context because we can't rely on the nesing of static classes
+   * for `Expr.Binary` style access.
+   * 
+   * Currently, these are individual exports, but that's kind of a pain...
+   * 
+   * We could do something like:
+   * 
+   * export const Expr { Binary, Grouping, Literal, Unary, ... }
+   */
   const preamble = `
 // @ts-ignore
     import { Token } from "./Token.ts";
