@@ -33,7 +33,6 @@ function defineAst(outputDir: string, baseName: string, types: TypeDefinition) {
    * export const Expr { Binary, Grouping, Literal, Unary, ... }
    */
   const preamble = `
-// @ts-ignore
     import { Token } from "./Token.ts";
 
     export abstract class ${baseName} {
