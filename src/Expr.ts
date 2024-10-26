@@ -1,4 +1,3 @@
-// @ts-ignore
 import { Token } from "./Token.ts";
 
 export abstract class Expr {
