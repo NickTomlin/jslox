@@ -31,7 +31,7 @@ export class AstPrinter implements Visitor<string> {
 
   parenthesize(name: string, ...exprs: Expr[]) {
     const printedExpers = exprs.map((exp) => " " + exp.accept(this));
-    return [`(${name}`, ...printedExpers , ")"].join("");
+    return [`(${name}`, ...printedExpers, ")"].join("");
   }
 }
 
