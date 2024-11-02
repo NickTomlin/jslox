@@ -16,6 +16,18 @@ export class ParseError extends Error {
 export class Parser {
   constructor(protected tokens: Token[], private current = 0) {}
 
+  public parse () {
+    try {
+      return this.expression()
+    } catch (e: unknown) {
+      if (e instanceof ParseError) {
+        return null
+      }
+
+      throw e
+    }
+  }
+
   expression(): Expr {
     return this.equality();
   }
@@ -91,10 +103,12 @@ export class Parser {
         this.consume(TokenType.RIGHT_PAREN, "Expect ')' after expression.")
         return new Grouping(expr)
     }
+
+    throw new ParseError(this.peek(), "Expect expression.")
   }
 
-  consume (tokenTYpe: TokenType, failureMessage: string) {
-    if (this.check(tokenTYpe)) { return this.advance() }
+  consume (tokenType: TokenType, failureMessage: string) {
+    if (this.check(tokenType)) { return this.advance() }
 
     throw this.error(this.peek(), failureMessage)
   }
@@ -139,4 +153,29 @@ export class Parser {
   previous () {
     return this.tokens[this.current - 1]
   }
+
+  synchronize () {
+    this.advance()
+
+    while (!this.isAtEnd()) {
+      if (this.previous().type === TokenType.SEMICOLON) {
+        return
+      }
+
+      switch(this.peek().type) {
+        case TokenType.CLASS:
+        case TokenType.FUN:
+        case TokenType.VAR:
+        case TokenType.FOR:
+        case TokenType.IF:
+        case TokenType.WHILE:
+        case TokenType.PRINT:
+        case TokenType.RETURN:
+          return;
+      }
+
+      this.advance();
+    }
+  } 
+
 }
