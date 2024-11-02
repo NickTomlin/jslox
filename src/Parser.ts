@@ -1,4 +1,3 @@
-
 import { loxError } from "./Error.ts";
 import { Unary } from "./Expr.ts";
 import { Literal } from "./Expr.ts";
@@ -8,23 +7,23 @@ import { Token } from "./Token.ts";
 import { TokenType } from "./TokenType.ts";
 
 export class ParseError extends Error {
-    constructor(public readonly token: Token, override readonly message: string) {
-        super(message)
-    }
+  constructor(public readonly token: Token, override readonly message: string) {
+    super(message);
+  }
 }
 
 export class Parser {
   constructor(protected tokens: Token[], private current = 0) {}
 
-  public parse () {
+  public parse() {
     try {
-      return this.expression()
+      return this.expression();
     } catch (e: unknown) {
       if (e instanceof ParseError) {
-        return null
+        return null;
       }
 
-      throw e
+      throw e;
     }
   }
 
@@ -44,125 +43,132 @@ export class Parser {
     return expr;
   }
 
-  comparison () {
-    let expr = this.term()
+  comparison() {
+    let expr = this.term();
 
-    while (this.match(TokenType.GREATER, TokenType.GREATER_EQUAL, TokenType.LESS, TokenType.LESS_EQUAL)) {
-        const operator = this.previous()
-        const right = this.term()
-        expr = new Binary(expr, operator, right)
+    while (
+      this.match(
+        TokenType.GREATER,
+        TokenType.GREATER_EQUAL,
+        TokenType.LESS,
+        TokenType.LESS_EQUAL,
+      )
+    ) {
+      const operator = this.previous();
+      const right = this.term();
+      expr = new Binary(expr, operator, right);
     }
 
-    return expr
+    return expr;
   }
 
-  term () {
-    let expr = this.factor()
+  term() {
+    let expr = this.factor();
 
     while (this.match(TokenType.MINUS, TokenType.PLUS)) {
-        const operator = this.previous()
-        const right = this.factor()
-        expr = new Binary(expr, operator, right)
+      const operator = this.previous();
+      const right = this.factor();
+      expr = new Binary(expr, operator, right);
     }
 
-    return expr
+    return expr;
   }
 
-  factor () {
-    let expr = this.unary()
+  factor() {
+    let expr = this.unary();
     while (this.match(TokenType.SLASH, TokenType.STAR)) {
-        const operator = this.previous()
-        const right = this.unary()
-        expr = new Binary(expr, operator, right)
+      const operator = this.previous();
+      const right = this.unary();
+      expr = new Binary(expr, operator, right);
     }
 
-    return expr
+    return expr;
   }
 
-  unary () : Expr {
+  unary(): Expr {
     if (this.match(TokenType.BANG, TokenType.MINUS)) {
-        const operator = this.previous()
-        const right = this.unary()
-        return new Unary(operator, right)
+      const operator = this.previous();
+      const right = this.unary();
+      return new Unary(operator, right);
     }
 
-    return this.primary()
+    return this.primary();
   }
 
-  primary () {
-    if (this.match(TokenType.TRUE)) { return new Literal(true) }
-    if (this.match(TokenType.FALSE)) { return new Literal(false) }
-    if (this.match(TokenType.NIL)) { return new Literal(null) }
+  primary() {
+    if (this.match(TokenType.TRUE)) return new Literal(true);
+    if (this.match(TokenType.FALSE)) return new Literal(false);
+    if (this.match(TokenType.NIL)) return new Literal(null);
 
     if (this.match(TokenType.NUMBER, TokenType.STRING)) {
-        return new Literal(this.previous().literal)
+      return new Literal(this.previous().literal);
     }
 
     if (this.match(TokenType.LEFT_PAREN)) {
-        const expr = this.expression()
-        this.consume(TokenType.RIGHT_PAREN, "Expect ')' after expression.")
-        return new Grouping(expr)
+      const expr = this.expression();
+      this.consume(TokenType.RIGHT_PAREN, "Expect ')' after expression.");
+      return new Grouping(expr);
     }
 
-    throw new ParseError(this.peek(), "Expect expression.")
+    throw new ParseError(this.peek(), "Expect expression.");
   }
 
-  consume (tokenType: TokenType, failureMessage: string) {
-    if (this.check(tokenType)) { return this.advance() }
+  consume(tokenType: TokenType, failureMessage: string) {
+    if (this.check(tokenType)) return this.advance();
 
-    throw this.error(this.peek(), failureMessage)
+    throw this.error(this.peek(), failureMessage);
   }
 
-  error (token: Token, message: string) {
-    loxError(token, message)
-    return new ParseError(token, message)
+  error(token: Token, message: string) {
+    loxError(token, message);
+    return new ParseError(token, message);
   }
 
   match(...types: TokenType[]) {
     for (const type of types) {
-        if (this.check(type)) {
-            this.advance();
-            return true
-        }
+      if (this.check(type)) {
+        this.advance();
+        return true;
+      }
     }
 
     return false;
   }
 
   check(type: TokenType) {
-    if (this.isAtEnd()) return false
-    return this.peek().type == type
+    if (this.isAtEnd()) return false;
+    return this.peek().type == type;
   }
 
   advance() {
     if (!this.isAtEnd()) {
-        this.current = this.current + 1
+      this.current = this.current + 1;
     }
 
     return this.previous();
   }
 
   isAtEnd() {
-    return this.peek().type == TokenType.EOF
+    return this.peek().type == TokenType.EOF;
   }
 
-  peek() : Token {
-    return this.tokens[this.current]
+  peek(): Token {
+    return this.tokens[this.current];
   }
 
-  previous () {
-    return this.tokens[this.current - 1]
+  previous() {
+    return this.tokens[this.current - 1];
   }
 
-  synchronize () {
-    this.advance()
+  synchronize() {
+    this.advance();
 
     while (!this.isAtEnd()) {
       if (this.previous().type === TokenType.SEMICOLON) {
-        return
+        return;
       }
 
-      switch(this.peek().type) {
+      switch (this.peek().type) {
         case TokenType.CLASS:
         case TokenType.FUN:
         case TokenType.VAR:
@@ -176,6 +182,5 @@ export class Parser {
 
       this.advance();
     }
-  } 
-
+  }
 }
