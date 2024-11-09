@@ -36,3 +36,8 @@ Deno.test("number", () => {
 Deno.test("reserved", () => {
   assertCompiles("1 or 2");
 });
+
+
+Deno.test("exeute", () => {
+  throw new Error("https://craftinginterpreters.com/evaluating-expressions.html#runtime-errors")
+})
