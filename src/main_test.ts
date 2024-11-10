@@ -39,5 +39,8 @@ Deno.test("reserved", () => {
 
 
 Deno.test("execute", () => {
-  assertEquals(3, run("1 + 2"))
+  assertEquals(4, run("2 + 2"))
+  assertEquals(4, run("2 * 2"))
+
+  assertEquals("hello world!", run(`"Hello" + "World!"`))
 })

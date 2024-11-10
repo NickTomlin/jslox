@@ -32,7 +32,7 @@ export class Scanner {
     return this.source.charAt(this.current++);
   }
 
-  addToken(type: TokenType, literal: string | null = null) {
+  addToken(type: TokenType, literal: unknown = null) {
     const text = this.source.substring(this.start, this.current);
     this.tokens.push(new Token(type, text, literal, this.line));
   }
@@ -194,7 +194,7 @@ export class Scanner {
 
     this.addToken(
       TokenType.NUMBER,
-      this.source.substring(this.start, this.current),
+      parseInt(this.source.substring(this.start, this.current), 10)
     );
   }
 
