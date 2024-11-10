@@ -1,11 +1,11 @@
 import { assertEquals } from "@std/assert";
-import { run } from "./main.ts";
+import { compile, run } from "./main.ts";
 import { expandGlob } from "https://deno.land/std@0.224.0/fs/expand_glob.ts";
 
 const files = expandGlob(`${import.meta.dirname}/fixtures/*`);
 
 function assertCompiles(source: string) {
-  const { errors, tokens } = run(source);
+  const { errors, tokens } = compile(source);
   assertEquals(
     0,
     errors.length,
@@ -38,6 +38,6 @@ Deno.test("reserved", () => {
 });
 
 
-Deno.test("exeute", () => {
-  throw new Error("https://craftinginterpreters.com/evaluating-expressions.html#runtime-errors")
+Deno.test("execute", () => {
+  assertEquals(3, run("1 + 2"))
 })

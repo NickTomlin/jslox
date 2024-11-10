@@ -1,4 +1,4 @@
-import { loxError } from "./Error.ts";
+import { reportLoxError } from "./Error.ts";
 import { Unary } from "./Expr.ts";
 import { Literal } from "./Expr.ts";
 import { Grouping } from "./Expr.ts";
@@ -120,7 +120,7 @@ export class Parser {
   }
 
   error(token: Token, message: string) {
-    loxError(token, message);
+    reportLoxError(token, message);
     return new ParseError(token, message);
   }
 

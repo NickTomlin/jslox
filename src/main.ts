@@ -1,6 +1,8 @@
+import { Interpreter } from "./Interpreter.ts";
+import { Parser } from "./Parser.ts";
 import { Scanner } from "./Scanner.ts";
 
-export function run(source: string) {
+export function compile(source: string) {
   const scanner = new Scanner(source);
   const tokens = scanner.scanTokens();
 
@@ -10,9 +12,21 @@ export function run(source: string) {
   };
 }
 
+export function run(source: string) {
+  const scanner = new Scanner(source);
+  const tokens = scanner.scanTokens();
+  const parser = new Parser(tokens)
+  const expr = parser.parse()
+  if (!expr) {
+    return
+  }
+  const interpreter = new Interpreter()
+  return interpreter.evaluate(expr)
+}
+
 async function runFile(filePath: string) {
   const text = await Deno.readTextFile(filePath);
-  const { errors } = run(text);
+  const { errors } = compile(text);
 
   if (errors) {
     Deno.exit(65);
@@ -20,7 +34,6 @@ async function runFile(filePath: string) {
 }
 
 async function runPrompt() {
-  // copilot generated, see if there's a cleaner readline library
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
   while (true) {
@@ -34,9 +47,7 @@ async function runPrompt() {
     }
 
     try {
-      // Here you would call your interpreter's evaluation function
-      // For example: const result = evaluate(input);
-      const result = eval(input); // Replace with your interpreter's eval function
+      const result = run(input)
       console.log(result);
     } catch (error: unknown) {
       if (error instanceof Error) {
