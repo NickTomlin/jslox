@@ -15,13 +15,13 @@ export function compile(source: string) {
 export function run(source: string) {
   const scanner = new Scanner(source);
   const tokens = scanner.scanTokens();
-  const parser = new Parser(tokens)
-  const expr = parser.parse()
+  const parser = new Parser(tokens);
+  const expr = parser.parse();
   if (!expr) {
-    return
+    return;
   }
-  const interpreter = new Interpreter()
-  return interpreter.evaluate(expr)
+  const interpreter = new Interpreter();
+  return interpreter.evaluate(expr);
 }
 
 async function runFile(filePath: string) {
@@ -47,7 +47,7 @@ async function runPrompt() {
     }
 
     try {
-      const result = run(input)
+      const result = run(input);
       console.log(result);
     } catch (error: unknown) {
       if (error instanceof Error) {
@@ -58,11 +58,6 @@ async function runPrompt() {
 }
 
 async function main(args: (string | number)[]) {
-  if (args.length === 0) {
-    console.log("Usage: ts-node src/main.ts [arguments]");
-    return;
-  }
-
   if (args.length === 1) {
     await runFile(String(args[0]));
   } else {

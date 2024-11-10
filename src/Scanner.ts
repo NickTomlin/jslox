@@ -29,8 +29,8 @@ export class Scanner {
   }
 
   advance(): string {
-    const currentIndex = this.current
-    this.current = this.current + 1
+    const currentIndex = this.current;
+    this.current = this.current + 1;
     return this.source.charAt(currentIndex);
   }
 
@@ -143,7 +143,7 @@ export class Scanner {
 
     if (this.isAtEnd()) {
       this.errors.push(`Unterminated ${char}. ${this.line}`);
-      return
+      return;
     }
 
     this.advance();
@@ -197,7 +197,7 @@ export class Scanner {
 
     this.addToken(
       TokenType.NUMBER,
-      parseInt(this.source.substring(this.start, this.current), 10)
+      parseInt(this.source.substring(this.start, this.current), 10),
     );
   }
 

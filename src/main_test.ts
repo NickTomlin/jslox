@@ -39,13 +39,12 @@ Deno.test("reserved", () => {
   assertCompiles("1 or 2");
 });
 
-
 Deno.test("execute: numbers", () => {
-  assertEquals(4, run("2 + 2"))
-  assertEquals(4, run("2 * 2"))
-})
+  assertEquals(4, run("2 + 2"));
+  assertEquals(4, run("2 * 2"));
+});
 
 Deno.test("execute: strings", () => {
-  assertEquals("Hello World!", run(`"Hello " + "World!"`))
-  assertEquals('Hello World!', run(`'Hello ' + 'World!'`))
-})
+  assertEquals("Hello World!", run(`"Hello " + "World!"`));
+  assertEquals("Hello World!", run(`'Hello ' + 'World!'`));
+});

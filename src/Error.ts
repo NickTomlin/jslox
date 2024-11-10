@@ -11,13 +11,12 @@ export function reportLoxError(token: Token, message: string) {
 
 export function reportRuntimeError(error: LoxRuntimeError) {
   console.log(
-    `${error.message}\n[${error.token.line}]`
-  )
+    `${error.message}\n[${error.token.line}]`,
+  );
 }
-
 
 export class LoxRuntimeError extends Error {
   constructor(readonly token: Token, message: string) {
-    super(message)
+    super(message);
   }
 }

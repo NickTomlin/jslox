@@ -1,75 +1,85 @@
 import { LoxRuntimeError, reportRuntimeError } from "./Error.ts";
-import { Binary, Expr, Grouping, Literal, Unary, type Visitor } from "./Expr.ts";
+import {
+  Binary,
+  Expr,
+  Grouping,
+  Literal,
+  Unary,
+  type Visitor,
+} from "./Expr.ts";
 import { Token } from "./Token.ts";
 import { TokenType } from "./TokenType.ts";
 
 export class Interpreter implements Visitor<unknown> {
-  public interpret (expression: Expr) {
+  public interpret(expression: Expr) {
     try {
-      const value = this.evaluate(expression)
-      console.log(this.stringify(value))
+      const value = this.evaluate(expression);
+      console.log(this.stringify(value));
     } catch (e: unknown) {
       if (e instanceof LoxRuntimeError) {
-        reportRuntimeError(e)
+        reportRuntimeError(e);
       } else {
-        console.error(e)
+        console.error(e);
       }
     }
   }
 
   stringify(object: unknown) {
-    if (object === null) { return "nil" }
+    if (object === null) return "nil";
 
     if (typeof object === "number") {
-      const text = object.toString()
+      const text = object.toString();
       if (text.endsWith(".0")) {
-        return text.substring(0, text.length - 2)
+        return text.substring(0, text.length - 2);
       } else {
-        return text
+        return text;
       }
     }
 
-    return String(object)
+    return String(object);
   }
-  
+
   visitBinaryExpr(expr: Binary) {
-    const left = this.evaluate(expr.left)
-    const right = this.evaluate(expr.right)
+    const left = this.evaluate(expr.left);
+    const right = this.evaluate(expr.right);
 
     switch (expr.operator.type) {
       case TokenType.MINUS:
-        this.checknumberOperands(expr.operator, left, right)
-        return (left as number) - (right as number)
+        this.checknumberOperands(expr.operator, left, right);
+        return (left as number) - (right as number);
       case TokenType.PLUS:
         if (typeof left === "number" && typeof right === "number") {
-          return left + right
+          return left + right;
         }
         if (typeof left === "string" && typeof right === "string") {
-          return left + right
+          return left + right;
         }
-        throw new LoxRuntimeError(expr.operator, "Operands must be two numbers or two strings")
+        throw new LoxRuntimeError(
+          expr.operator,
+          "Operands must be two numbers or two strings",
+        );
       case TokenType.SLASH:
-        this.checknumberOperands(expr.operator, left, right)
-        return (left as number) / (right as number)
+        this.checknumberOperands(expr.operator, left, right);
+        return (left as number) / (right as number);
       case TokenType.STAR:
-        this.checknumberOperands(expr.operator, left, right)
-        return (left as number) * (right as number)
+        this.checknumberOperands(expr.operator, left, right);
+        return (left as number) * (right as number);
       case TokenType.GREATER:
-        this.checknumberOperands(expr.operator, left, right)
-        return (left as number) > (right as number)
+        this.checknumberOperands(expr.operator, left, right);
+        return (left as number) > (right as number);
       case TokenType.GREATER_EQUAL:
-        this.checknumberOperands(expr.operator, left, right)
-        return (left as number) >= (right as number)
+        this.checknumberOperands(expr.operator, left, right);
+        return (left as number) >= (right as number);
       case TokenType.LESS:
-        this.checknumberOperands(expr.operator, left, right)
-        return (left as number) < (right as number)
+        this.checknumberOperands(expr.operator, left, right);
+        return (left as number) < (right as number);
       case TokenType.LESS_EQUAL:
-        this.checknumberOperands(expr.operator, left, right)
-        return (left as number) <= (right as number)
+        this.checknumberOperands(expr.operator, left, right);
+        return (left as number) <= (right as number);
       case TokenType.BANG_EQUAL:
-        return !this.isEqual(left, right)
+        return !this.isEqual(left, right);
       case TokenType.EQUAL_EQUAL:
-        return this.isEqual(left, right)
+        return this.isEqual(left, right);
     }
 
     return null;
@@ -95,19 +105,19 @@ export class Interpreter implements Visitor<unknown> {
   }
 
   checkNumerOperand(operator: Token, operand: unknown) {
-    if (typeof operand == "number") { return }
-    throw new LoxRuntimeError(operator, "Operand must be a number")
+    if (typeof operand == "number") return;
+    throw new LoxRuntimeError(operator, "Operand must be a number");
   }
 
   checknumberOperands(operator: Token, left: unknown, right: unknown) {
-    if (typeof left == "number" && typeof right == "number") { return }
-    throw new LoxRuntimeError(operator, "Operands must be a number")
+    if (typeof left == "number" && typeof right == "number") return;
+    throw new LoxRuntimeError(operator, "Operands must be a number");
   }
 
   isTruthy(object: unknown): boolean {
-    if (object == null) { return false }
+    if (object == null) return false;
     // todo: do we want to just do Boolean(object)?
-    if (object instanceof Boolean) { return object as boolean }
+    if (object instanceof Boolean) return object as boolean;
     return true;
   }
 
@@ -117,9 +127,9 @@ export class Interpreter implements Visitor<unknown> {
 
   // TODO: do we need to think about `undefined` etc?
   isEqual(a: unknown, b: unknown) {
-    if (a === null && b === null) { return true }
-    if (a === null) { return false }
+    if (a === null && b === null) return true;
+    if (a === null) return false;
 
-    return Object.is(a, b)
+    return Object.is(a, b);
   }
 }
