@@ -29,7 +29,9 @@ export class Scanner {
   }
 
   advance(): string {
-    return this.source.charAt(this.current++);
+    const currentIndex = this.current
+    this.current = this.current + 1
+    return this.source.charAt(currentIndex);
   }
 
   addToken(type: TokenType, literal: unknown = null) {
@@ -135,20 +137,21 @@ export class Scanner {
   }
 
   string(char: string) {
-    let closed = false;
-    while (!this.isAtEnd()) {
-      if (this.peek() == char) {
-        closed = true;
-        this.addToken(
-          TokenType.STRING,
-          this.source.substring(this.start + 1, this.current - 1),
-        );
-      }
+    while (this.peek() !== char && !this.isAtEnd()) {
       this.advance();
     }
-    if (!closed) {
+
+    if (this.isAtEnd()) {
       this.errors.push(`Unterminated ${char}. ${this.line}`);
+      return
     }
+
+    this.advance();
+
+    this.addToken(
+      TokenType.STRING,
+      this.source.substring(this.start + 1, this.current - 1),
+    );
   }
 
   isDigit(char: string): boolean {

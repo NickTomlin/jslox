@@ -17,6 +17,8 @@ function assertCompiles(source: string) {
 for await (const file of files) {
   Deno.test(`fixtures/${file.name}`, () => {
     const source = Deno.readTextFileSync(file.path);
+    // TODO: allow for special comment parsing to indicate assertion
+    // e.g. a source of "2+2 // result=4" would be expected to compile and evaluate to 4
     assertCompiles(source);
   });
 }
@@ -38,9 +40,12 @@ Deno.test("reserved", () => {
 });
 
 
-Deno.test("execute", () => {
+Deno.test("execute: numbers", () => {
   assertEquals(4, run("2 + 2"))
   assertEquals(4, run("2 * 2"))
+})
 
-  assertEquals("hello world!", run(`"Hello" + "World!"`))
+Deno.test("execute: strings", () => {
+  assertEquals("Hello World!", run(`"Hello " + "World!"`))
+  assertEquals('Hello World!', run(`'Hello ' + 'World!'`))
 })
