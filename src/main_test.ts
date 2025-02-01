@@ -48,3 +48,8 @@ Deno.test("execute: strings", () => {
   assertEquals("Hello World!", run(`"Hello " + "World!"`));
   assertEquals("Hello World!", run(`'Hello ' + 'World!'`));
 });
+
+Deno.test("execute: mixed", () => {
+  assertEquals("Hello 1", run(`"Hello " + 1`));
+  assertEquals("Hello 100", run(`"Hello " + 100`));
+})

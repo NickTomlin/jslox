@@ -48,16 +48,10 @@ export class Interpreter implements Visitor<unknown> {
         this.checknumberOperands(expr.operator, left, right);
         return (left as number) - (right as number);
       case TokenType.PLUS:
-        if (typeof left === "number" && typeof right === "number") {
-          return left + right;
-        }
-        if (typeof left === "string" && typeof right === "string") {
-          return left + right;
-        }
-        throw new LoxRuntimeError(
-          expr.operator,
-          "Operands must be two numbers or two strings",
-        );
+        return this.plus(
+          left,
+          right
+        )
       case TokenType.SLASH:
         this.checknumberOperands(expr.operator, left, right);
         return (left as number) / (right as number);
@@ -123,6 +117,35 @@ export class Interpreter implements Visitor<unknown> {
 
   evaluate(expr: Expr): unknown {
     return expr.accept(this);
+  }
+
+  plus(left: unknown, right: unknown) {
+    if ((typeof left !== "number" && typeof left !== "string") &&
+      (typeof right !== "number" && typeof right !== "string")) {
+      throw new LoxRuntimeError(
+        new Token(TokenType.PLUS, "+", null, 1),
+        "Operands must be a number or string",
+      )
+    }
+
+    // sadly, I do not know how to make the interpreter happy
+    // without specifying this as number | string + number | string
+    // will not work
+    if (typeof left === "string" && typeof right === "string") {
+      return left + right;
+    }
+
+    if (typeof left === "number" && typeof right === "number") {
+      return left + right;
+    }
+
+    if (typeof left === "string" && typeof right === "number") {
+      return left + right;
+    }
+
+    if (typeof left === "number" && typeof right === "string") {
+      return left + right;
+    }
   }
 
   // TODO: do we need to think about `undefined` etc?
