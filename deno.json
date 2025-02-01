@@ -1,5 +1,6 @@
 {
   "tasks": {
+    "generate": "deno run --allow-write src/util/GenerateAst.ts src",
     "dev": "deno run --watch main.ts",
     "test": "deno test --allow-read",
     "test:watch": "deno test --allow-read --watch"

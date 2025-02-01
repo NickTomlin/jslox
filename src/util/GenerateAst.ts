@@ -47,11 +47,10 @@ function defineAst(outputDir: string, baseName: string, types: TypeDefinition) {
 
   const visitors = `
     export interface Visitor<R> {
-        ${
-    Object.keys(types).map((type) => {
-      return `visit${type}${baseName}(${baseName.toLowerCase()}: ${type}): R;`;
-    }).join("\n")
-  }
+        ${Object.keys(types).map((type) => {
+    return `visit${type}${baseName}(${baseName.toLowerCase()}: ${type}): R;`;
+  }).join("\n")
+    }
     }
     `;
 
@@ -75,6 +74,11 @@ export async function generate(args: string[]) {
     Literal: "value: unknown",
     Unary: "operator: Token, right: Expr",
   });
+
+  await defineAst(outputDir, "Stmt", {
+    "Expression": "expression: Expr",
+    "Print": "expression: Expr",
+  })
 }
 
 if (import.meta.main) {
