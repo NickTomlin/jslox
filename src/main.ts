@@ -21,7 +21,7 @@ export function run(source: string) {
     return;
   }
   const interpreter = new Interpreter();
-  return interpreter.evaluate(expr);
+  return interpreter.interpret(expr);
 }
 
 async function runFile(filePath: string) {
@@ -39,7 +39,7 @@ async function runPrompt() {
   while (true) {
     await Deno.stdout.write(encoder.encode("> "));
     const buffer = new Uint8Array(1024);
-    const n = <number> await Deno.stdin.read(buffer);
+    const n = <number>await Deno.stdin.read(buffer);
     const input = decoder.decode(buffer.subarray(0, n)).trim();
 
     if (input.toLowerCase() === "exit") {

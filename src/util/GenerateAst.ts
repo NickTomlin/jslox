@@ -19,7 +19,12 @@ export class ${className} implements ${baseName} {
 }`.trim();
 }
 
-function defineAst(outputDir: string, baseName: string, types: TypeDefinition) {
+function defineAst(
+  outputDir: string,
+  baseName: string,
+  types: TypeDefinition,
+  imports: string[] = [],
+) {
   const path = `${outputDir}/${baseName}.ts`;
 
   /**
@@ -33,13 +38,12 @@ function defineAst(outputDir: string, baseName: string, types: TypeDefinition) {
    * export const Expr { Binary, Grouping, Literal, Unary, ... }
    */
   const preamble = `
-    import { Token } from "./Token.ts";
+${imports.join("\n")}
+import { Token } from "./Token.ts";
 
-    export abstract class ${baseName} {
-        abstract accept<R>(visitor: Visitor<R>): R;
-    }
-
-    `.trim();
+export abstract class ${baseName} {
+    abstract accept<R>(visitor: Visitor<R>): R;
+}`.trim();
 
   const typeDefinitions = Object.entries(types).map(([className, params]) => {
     return defineType(baseName, className, params);
@@ -47,10 +51,11 @@ function defineAst(outputDir: string, baseName: string, types: TypeDefinition) {
 
   const visitors = `
     export interface Visitor<R> {
-        ${Object.keys(types).map((type) => {
-    return `visit${type}${baseName}(${baseName.toLowerCase()}: ${type}): R;`;
-  }).join("\n")
-    }
+        ${
+    Object.keys(types).map((type) => {
+      return `visit${type}${baseName}(${baseName.toLowerCase()}: ${type}): R;`;
+    }).join("\n")
+  }
     }
     `;
 
@@ -78,7 +83,7 @@ export async function generate(args: string[]) {
   await defineAst(outputDir, "Stmt", {
     "Expression": "expression: Expr",
     "Print": "expression: Expr",
-  })
+  }, [`import { Expr } from "./Expr.ts";`]);
 }
 
 if (import.meta.main) {

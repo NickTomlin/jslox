@@ -3,6 +3,8 @@ import { Unary } from "./Expr.ts";
 import { Literal } from "./Expr.ts";
 import { Grouping } from "./Expr.ts";
 import { Binary, Expr } from "./Expr.ts";
+import * as Stmts from "./Stmt.ts";
+import { Stmt } from "./Stmt.ts";
 import { Token } from "./Token.ts";
 import { TokenType } from "./TokenType.ts";
 
@@ -13,18 +15,36 @@ export class ParseError extends Error {
 }
 
 export class Parser {
-  constructor(protected tokens: Token[], private current = 0) {}
+  constructor(protected tokens: Token[], private current = 0) { }
 
   public parse() {
-    try {
-      return this.expression();
-    } catch (e: unknown) {
-      if (e instanceof ParseError) {
-        return null;
-      }
-
-      throw e;
+    const statements: Stmt[] = [];
+    while (!this.isAtEnd()) {
+      statements.push(
+        this.statement(),
+      );
     }
+    // this needs to do soemthing else
+    return statements;
+  }
+
+  statement(): Stmt {
+    if (this.match(TokenType.PRINT)) {
+      return this.printStatement();
+    }
+
+    return this.expressionStatement();
+  }
+  expressionStatement(): Stmt {
+    const expr = this.expression();
+    this.consume(TokenType.SEMICOLON, "Expect ';' after value.");
+    return new Stmts.Expression(expr);
+  }
+
+  printStatement() {
+    const value: Expr = this.expression();
+    this.consume(TokenType.SEMICOLON, "Expect ';' after value.");
+    return new Stmts.Print(value);
   }
 
   expression(): Expr {

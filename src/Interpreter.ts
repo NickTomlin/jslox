@@ -5,16 +5,30 @@ import {
   Grouping,
   Literal,
   Unary,
-  type Visitor,
+  type Visitor as ExpressionVisitor,
 } from "./Expr.ts";
+import {
+  Expression,
+  Print,
+  Stmt,
+  type Visitor as StatementVisitor
+} from "./Stmt.ts";
 import { Token } from "./Token.ts";
 import { TokenType } from "./TokenType.ts";
 
-export class Interpreter implements Visitor<unknown> {
-  public interpret(expression: Expr) {
+// each of these classes encodes the structure of the program
+// since it can be recursive, we have to be able to visit
+// any statement or expression
+
+export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor<unknown> {
+
+  public interpret(statements: Stmt[]) {
     try {
-      const value = this.evaluate(expression);
-      console.log(this.stringify(value));
+      // const value = this.evaluate(expression);
+      // console.log(this.stringify(value));
+      statements.forEach((statement) => {
+        this.execute(statement)
+      })
     } catch (e: unknown) {
       if (e instanceof LoxRuntimeError) {
         reportRuntimeError(e);
@@ -22,6 +36,21 @@ export class Interpreter implements Visitor<unknown> {
         console.error(e);
       }
     }
+  }
+
+  execute(statement: Stmt) {
+    return statement.accept(this)
+  }
+
+  visitExpressionStmt(stmt: Expression): unknown {
+    this.evaluate(stmt.expression);
+    return null;
+  }
+
+  visitPrintStmt(stmt: Print) {
+    const value = this.evaluate(stmt.expression)
+    console.log(value)
+    return null
   }
 
   stringify(object: unknown) {

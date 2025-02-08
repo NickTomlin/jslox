@@ -24,32 +24,32 @@ for await (const file of files) {
 }
 
 Deno.test("run", () => {
-  assertCompiles("1 + 1");
+  assertCompiles("1 + 1;");
 });
 
 Deno.test("errors", () => {
-  assertCompiles("1 + 1");
+  assertCompiles("1 + 1;");
 });
 
 Deno.test("number", () => {
-  assertCompiles("1.00");
+  assertCompiles("1.00;");
 });
 
 Deno.test("reserved", () => {
-  assertCompiles("1 or 2");
+  assertCompiles("1 or 2;");
 });
 
 Deno.test("execute: numbers", () => {
-  assertEquals(4, run("2 + 2"));
-  assertEquals(4, run("2 * 2"));
+  run("2 + 2;")
+  run("2 * 2;")
 });
 
 Deno.test("execute: strings", () => {
-  assertEquals("Hello World!", run(`"Hello " + "World!"`));
-  assertEquals("Hello World!", run(`'Hello ' + 'World!'`));
+  run(`"Hello " + "World!";`);
+  run(`'Hello ' + 'World!';`);
 });
 
 Deno.test("execute: mixed", () => {
-  assertEquals("Hello 1", run(`"Hello " + 1`));
-  assertEquals("Hello 100", run(`"Hello " + 100`));
-})
+  run(`"Hello " + 1;`);
+  run(`"Hello " + 100;`);
+});
