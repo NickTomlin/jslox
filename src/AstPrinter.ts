@@ -8,24 +8,24 @@ import {
 } from "./Expr.ts";
 
 import {
-  Stmt,
   Expression,
   Print,
+  Stmt,
   type Visitor as StatementVisitor
 } from "./Stmt.ts";
 
 
 export class AstPrinter implements ExpressionVisitor<string>, StatementVisitor<string> {
-  visitExpressionStmt(stmt: Expression): string {
+  print(stmt: Stmt) {
     return stmt.accept(this)
+  }
+
+  visitExpressionStmt(stmt: Expression): string {
+    return stmt.expression.accept(this)
   }
 
   visitPrintStmt(stmt: Print): string {
     return stmt.accept(this)
-  }
-
-  visitStmt(stmt: Stmt) {
-    return stmt.accept(this);
   }
 
   visitExpr(expr: Expr): string {
@@ -59,16 +59,13 @@ export class AstPrinter implements ExpressionVisitor<string>, StatementVisitor<s
   }
 }
 
-// export function print(stmts: Stmt[]): string {
-//   const results: string[] = []
-//   const printer = new AstPrinter()
-//   for (const [_, stmt] in stmts) {
-//     printer.visitStmt(stmt)
-//   }
-
-//   return results.join('')
-// }
-
-export function print(expr: Expr): string {
-  return new AstPrinter().printExpr(expr);
+export function print(stmts: Stmt[]): string {
+  const results: string[] = []
+  const printer = new AstPrinter()
+  stmts.forEach(stmt => {
+    results.push(
+      printer.print(stmt)
+    )
+  })
+  return results.join('')
 }

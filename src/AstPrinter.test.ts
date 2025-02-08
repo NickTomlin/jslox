@@ -1,21 +1,21 @@
-import { Binary, Grouping, Literal, Unary } from "./Expr.ts";
+import { assertEquals } from "@std/assert/equals";
+import { print } from "./AstPrinter.ts";
+import { Parser } from "./Parser.ts";
 import { Token } from "./Token.ts";
 import { TokenType } from "./TokenType.ts";
 
 Deno.test("ast printer", () => {
-  const binaryExpression = new Binary(
-    new Unary(
-      new Token(TokenType.MINUS, "-", null, 1),
-      new Literal(123),
-    ),
+  const tokens = [
+    new Token(TokenType.MINUS, "-", null, 1),
+    new Token(TokenType.NUMBER, "123", 123, 1),
     new Token(TokenType.STAR, "*", null, 1),
-    new Grouping(
-      new Literal(45.67),
-    ),
-  );
+    new Token(TokenType.NUMBER, "45.67", 45.67, 1),
+    new Token(TokenType.SEMICOLON, ";", null, 1),
+    new Token(TokenType.EOF, "", null, 1),
+  ];
 
-  void binaryExpression;
 
-  // const printed = printExprssion(binaryExpression);
-  // assertEquals(printed, "(* (- 123) (group 45.67))");
+  const statements = new Parser(tokens).parse();
+  const printed = print(statements)
+  assertEquals(printed, "(* (- 123) 45.67)");
 });
