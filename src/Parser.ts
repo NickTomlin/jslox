@@ -1,5 +1,5 @@
 import { reportLoxError } from "./Error.ts";
-import { Unary } from "./Expr.ts";
+import { Unary, Variable } from "./Expr.ts";
 import { Literal } from "./Expr.ts";
 import { Grouping } from "./Expr.ts";
 import { Binary, Expr } from "./Expr.ts";
@@ -20,12 +20,38 @@ export class Parser {
   public parse() {
     const statements: Stmt[] = [];
     while (!this.isAtEnd()) {
-      statements.push(
-        this.statement(),
-      );
+      const declaration = this.declaration();
+      if (declaration) {
+        statements.push(declaration);
+      }
     }
-    // this needs to do soemthing else
+
     return statements;
+  }
+
+  declaration() {
+    try {
+      if (this.match(TokenType.VAR)) {
+        return this.varDeclaration();
+      }
+
+      return this.statement();
+    } catch (_error: unknown) {
+      this.synchronize();
+      return null
+    }
+  }
+
+  varDeclaration(): Stmt {
+    const name = this.consume(TokenType.IDENTIFIER, "Expect variable name.");
+
+    let initializer = null;
+    if (this.match(TokenType.EQUAL)) {
+      initializer = this.expression();
+    }
+
+    this.consume(TokenType.SEMICOLON, "Expect ';' after variable declaration.");
+    return new Stmts.Var(name, initializer!)
   }
 
   statement(): Stmt {
@@ -122,6 +148,10 @@ export class Parser {
 
     if (this.match(TokenType.NUMBER, TokenType.STRING)) {
       return new Literal(this.previous().literal);
+    }
+
+    if (this.match(TokenType.IDENTIFIER)) {
+      return new Variable(this.previous())
     }
 
     if (this.match(TokenType.LEFT_PAREN)) {
