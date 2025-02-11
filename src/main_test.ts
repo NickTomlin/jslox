@@ -1,8 +1,13 @@
 import { assertEquals } from "@std/assert";
-import { compile, run } from "./main.ts";
+import { compile, Runner } from "./main.ts";
 import { expandGlob } from "https://deno.land/std@0.224.0/fs/expand_glob.ts";
 
 const files = expandGlob(`${import.meta.dirname}/fixtures/*`);
+
+function run(source: string) {
+  const runner = new Runner()
+  return runner.run(source)
+}
 
 function assertCompiles(source: string) {
   const { errors, tokens } = compile(source);
@@ -53,3 +58,13 @@ Deno.test("execute: mixed", () => {
   run(`"Hello " + 1;`);
   run(`"Hello " + 100;`);
 });
+
+Deno.test("execute: variables", () => {
+  const result = run(`var a = 1; var b = 2; print(a + b);`);
+  // we are using the return of values from the interpreter
+  // mostly for testing
+  // if this breaks the functionality of the interpreter
+  // we can find a different way (e.g. scraping console or threading
+  // a different `output` into things...). For now, this seems okay
+  assertEquals(result, [1, 2, 3]);
+})

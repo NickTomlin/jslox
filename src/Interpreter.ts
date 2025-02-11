@@ -1,3 +1,4 @@
+import { Environment } from "./Environment.ts";
 import { LoxRuntimeError, reportRuntimeError } from "./Error.ts";
 import {
   Binary,
@@ -5,12 +6,14 @@ import {
   Grouping,
   Literal,
   Unary,
+  Variable,
   type Visitor as ExpressionVisitor,
 } from "./Expr.ts";
 import {
   Expression,
   Print,
   Stmt,
+  Var,
   type Visitor as StatementVisitor
 } from "./Stmt.ts";
 import { Token } from "./Token.ts";
@@ -21,13 +24,13 @@ import { TokenType } from "./TokenType.ts";
 // any statement or expression
 
 export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor<unknown> {
+  private environment = new Environment()
 
-  public interpret(statements: Stmt[]) {
+  public interpret(statements: Stmt[]): unknown[] {
+    const results: unknown[] = []
     try {
-      // const value = this.evaluate(expression);
-      // console.log(this.stringify(value));
       statements.forEach((statement) => {
-        this.execute(statement)
+        results.push(this.execute(statement))
       })
     } catch (e: unknown) {
       if (e instanceof LoxRuntimeError) {
@@ -36,6 +39,8 @@ export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor
         console.error(e);
       }
     }
+
+    return results;
   }
 
   execute(statement: Stmt) {
@@ -43,14 +48,26 @@ export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor
   }
 
   visitExpressionStmt(stmt: Expression): unknown {
-    this.evaluate(stmt.expression);
-    return null;
+    return this.evaluate(stmt.expression);
   }
 
   visitPrintStmt(stmt: Print) {
     const value = this.evaluate(stmt.expression)
-    console.log(value)
-    return null
+    return value;
+  }
+
+  visitVarStmt(stmt: Var) {
+    let value: unknown = null
+    if (stmt.initializer !== null) {
+      value = this.evaluate(stmt.initializer)
+    }
+
+    this.environment.define(stmt.name.lexeme, value);
+    return value;
+  }
+
+  visitVariableExpr(expr: Variable): unknown {
+    return this.environment.get(expr.name)
   }
 
   stringify(object: unknown) {

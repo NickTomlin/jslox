@@ -12,17 +12,21 @@ export function compile(source: string) {
   };
 }
 
-export function run(source: string) {
-  const scanner = new Scanner(source);
-  const tokens = scanner.scanTokens();
-  const parser = new Parser(tokens);
-  const expr = parser.parse();
-  if (!expr) {
-    return;
+export class Runner {
+  private interpreter = new Interpreter();
+
+  run(source: string) {
+    const scanner = new Scanner(source);
+    const tokens = scanner.scanTokens();
+    const parser = new Parser(tokens);
+    const expr = parser.parse();
+    if (!expr) {
+      return;
+    }
+    return this.interpreter.interpret(expr);
   }
-  const interpreter = new Interpreter();
-  return interpreter.interpret(expr);
 }
+
 
 async function runFile(filePath: string) {
   const text = await Deno.readTextFile(filePath);
@@ -33,9 +37,10 @@ async function runFile(filePath: string) {
   }
 }
 
-async function runPrompt() {
+export async function runPrompt() {
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
+  const runner = new Runner()
   while (true) {
     await Deno.stdout.write(encoder.encode("> "));
     const buffer = new Uint8Array(1024);
@@ -47,7 +52,7 @@ async function runPrompt() {
     }
 
     try {
-      const result = run(input);
+      const result = runner.run(input);
       console.log(result);
     } catch (error: unknown) {
       if (error instanceof Error) {

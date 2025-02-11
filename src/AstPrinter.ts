@@ -4,6 +4,7 @@ import {
   Grouping,
   Literal,
   Unary,
+  Variable,
   type Visitor as ExpressionVisitor,
 } from "./Expr.ts";
 
@@ -11,11 +12,21 @@ import {
   Expression,
   Print,
   Stmt,
+  Var,
   type Visitor as StatementVisitor
 } from "./Stmt.ts";
 
 
 export class AstPrinter implements ExpressionVisitor<string>, StatementVisitor<string> {
+
+  visitVarStmt(stmt: Var): string {
+    return this.print(stmt)
+  }
+
+  visitVariableExpr(expr: Variable): string {
+    return expr.accept(this)
+  }
+
   print(stmt: Stmt) {
     return stmt.accept(this)
   }
