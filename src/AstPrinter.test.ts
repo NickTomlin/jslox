@@ -14,8 +14,7 @@ Deno.test("ast printer", () => {
     new Token(TokenType.EOF, "", null, 1),
   ];
 
-
   const statements = new Parser(tokens).parse();
-  const printed = print(statements)
+  const printed = print(statements);
   assertEquals(printed, "(* (- 123) 45.67)");
 });

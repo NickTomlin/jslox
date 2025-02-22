@@ -1,10 +1,20 @@
 import { Token } from "./Token.ts";
 
 export abstract class Expr {
-    abstract accept<R>(visitor: Visitor<R>): R;
+  abstract accept<R>(visitor: Visitor<R>): R;
+}
+export class Assign implements Expr {
+  constructor(public readonly name: Token, public readonly value: Expr) {}
+  accept<R>(visitor: Visitor<R>): R {
+    return visitor.visitAssignExpr(this);
+  }
 }
 export class Binary implements Expr {
-  constructor(public readonly left: Expr, public readonly  operator: Token, public readonly  right: Expr) {}
+  constructor(
+    public readonly left: Expr,
+    public readonly operator: Token,
+    public readonly right: Expr,
+  ) {}
   accept<R>(visitor: Visitor<R>): R {
     return visitor.visitBinaryExpr(this);
   }
@@ -22,7 +32,7 @@ export class Literal implements Expr {
   }
 }
 export class Unary implements Expr {
-  constructor(public readonly operator: Token, public readonly  right: Expr) {}
+  constructor(public readonly operator: Token, public readonly right: Expr) {}
   accept<R>(visitor: Visitor<R>): R {
     return visitor.visitUnaryExpr(this);
   }
@@ -34,11 +44,11 @@ export class Variable implements Expr {
   }
 }
 
-    export interface Visitor<R> {
-        visitBinaryExpr(expr: Binary): R;
-visitGroupingExpr(expr: Grouping): R;
-visitLiteralExpr(expr: Literal): R;
-visitUnaryExpr(expr: Unary): R;
-visitVariableExpr(expr: Variable): R;
-    }
-    
+export interface Visitor<R> {
+  visitAssignExpr(expr: Assign): R;
+  visitBinaryExpr(expr: Binary): R;
+  visitGroupingExpr(expr: Grouping): R;
+  visitLiteralExpr(expr: Literal): R;
+  visitUnaryExpr(expr: Unary): R;
+  visitVariableExpr(expr: Variable): R;
+}

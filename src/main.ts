@@ -27,7 +27,6 @@ export class Runner {
   }
 }
 
-
 async function runFile(filePath: string) {
   const text = await Deno.readTextFile(filePath);
   const { errors } = compile(text);
@@ -40,11 +39,11 @@ async function runFile(filePath: string) {
 export async function runPrompt() {
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
-  const runner = new Runner()
+  const runner = new Runner();
   while (true) {
     await Deno.stdout.write(encoder.encode("> "));
     const buffer = new Uint8Array(1024);
-    const n = <number>await Deno.stdin.read(buffer);
+    const n = <number> await Deno.stdin.read(buffer);
     const input = decoder.decode(buffer.subarray(0, n)).trim();
 
     if (input.toLowerCase() === "exit") {

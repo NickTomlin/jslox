@@ -2,7 +2,13 @@ import { Expr } from "./Expr.ts";
 import { Token } from "./Token.ts";
 
 export abstract class Stmt {
-    abstract accept<R>(visitor: Visitor<R>): R;
+  abstract accept<R>(visitor: Visitor<R>): R;
+}
+export class Block implements Stmt {
+  constructor(public readonly statements: Stmt[]) {}
+  accept<R>(visitor: Visitor<R>): R {
+    return visitor.visitBlockStmt(this);
+  }
 }
 export class Expression implements Stmt {
   constructor(public readonly expression: Expr) {}
@@ -17,15 +23,15 @@ export class Print implements Stmt {
   }
 }
 export class Var implements Stmt {
-  constructor(public readonly name: Token, public readonly  initializer: Expr) {}
+  constructor(public readonly name: Token, public readonly initializer: Expr) {}
   accept<R>(visitor: Visitor<R>): R {
     return visitor.visitVarStmt(this);
   }
 }
 
-    export interface Visitor<R> {
-        visitExpressionStmt(stmt: Expression): R;
-visitPrintStmt(stmt: Print): R;
-visitVarStmt(stmt: Var): R;
-    }
-    
+export interface Visitor<R> {
+  visitBlockStmt(stmt: Block): R;
+  visitExpressionStmt(stmt: Expression): R;
+  visitPrintStmt(stmt: Print): R;
+  visitVarStmt(stmt: Var): R;
+}

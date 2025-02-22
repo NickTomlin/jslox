@@ -1,6 +1,7 @@
 import { Environment } from "./Environment.ts";
 import { LoxRuntimeError, reportRuntimeError } from "./Error.ts";
 import {
+  Assign,
   Binary,
   Expr,
   Grouping,
@@ -10,11 +11,12 @@ import {
   type Visitor as ExpressionVisitor,
 } from "./Expr.ts";
 import {
+  Block,
   Expression,
   Print,
   Stmt,
   Var,
-  type Visitor as StatementVisitor
+  type Visitor as StatementVisitor,
 } from "./Stmt.ts";
 import { Token } from "./Token.ts";
 import { TokenType } from "./TokenType.ts";
@@ -23,15 +25,16 @@ import { TokenType } from "./TokenType.ts";
 // since it can be recursive, we have to be able to visit
 // any statement or expression
 
-export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor<unknown> {
-  private environment = new Environment()
+export class Interpreter
+  implements ExpressionVisitor<unknown>, StatementVisitor<unknown> {
+  private environment = new Environment();
 
   public interpret(statements: Stmt[]): unknown[] {
-    const results: unknown[] = []
+    const results: unknown[] = [];
     try {
       statements.forEach((statement) => {
-        results.push(this.execute(statement))
-      })
+        results.push(this.execute(statement));
+      });
     } catch (e: unknown) {
       if (e instanceof LoxRuntimeError) {
         reportRuntimeError(e);
@@ -43,8 +46,32 @@ export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor
     return results;
   }
 
+  visitBlockStmt(stmt: Block): unknown {
+    return this.executeBlock(
+      stmt.statements,
+      new Environment(this.environment),
+    );
+  }
+
+  visitAssignExpr(expr: Assign): unknown {
+    const value = this.evaluate(expr.value);
+    return this.environment.assign(expr.name, value);
+  }
+
   execute(statement: Stmt) {
-    return statement.accept(this)
+    return statement.accept(this);
+  }
+
+  executeBlock(statements: Stmt[], environment: Environment) {
+    const previous = this.environment;
+    try {
+      this.environment = environment;
+      for (const statement of statements) {
+        this.execute(statement);
+      }
+    } finally {
+      this.environment = previous;
+    }
   }
 
   visitExpressionStmt(stmt: Expression): unknown {
@@ -52,14 +79,15 @@ export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor
   }
 
   visitPrintStmt(stmt: Print) {
-    const value = this.evaluate(stmt.expression)
+    const value = this.evaluate(stmt.expression);
+    console.log(value);
     return value;
   }
 
   visitVarStmt(stmt: Var) {
-    let value: unknown = null
+    let value: unknown = null;
     if (stmt.initializer !== null) {
-      value = this.evaluate(stmt.initializer)
+      value = this.evaluate(stmt.initializer);
     }
 
     this.environment.define(stmt.name.lexeme, value);
@@ -67,7 +95,7 @@ export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor
   }
 
   visitVariableExpr(expr: Variable): unknown {
-    return this.environment.get(expr.name)
+    return this.environment.get(expr.name);
   }
 
   stringify(object: unknown) {
@@ -96,8 +124,8 @@ export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor
       case TokenType.PLUS:
         return this.plus(
           left,
-          right
-        )
+          right,
+        );
       case TokenType.SLASH:
         this.checknumberOperands(expr.operator, left, right);
         return (left as number) / (right as number);
@@ -166,12 +194,14 @@ export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor
   }
 
   plus(left: unknown, right: unknown) {
-    if ((typeof left !== "number" && typeof left !== "string") &&
-      (typeof right !== "number" && typeof right !== "string")) {
+    if (
+      (typeof left !== "number" && typeof left !== "string") &&
+      (typeof right !== "number" && typeof right !== "string")
+    ) {
       throw new LoxRuntimeError(
         new Token(TokenType.PLUS, "+", null, 1),
         "Operands must be a number or string",
-      )
+      );
     }
 
     // sadly, I do not know how to make the interpreter happy

@@ -2,21 +2,44 @@ import { LoxRuntimeError } from "./Error.ts";
 import { Token } from "./Token.ts";
 
 export class Environment {
-    private values = new Map()
+  private enclosing: Environment | null = null;
+  private values = new Map();
 
-    define(name: string, value: unknown) {
-        this.values.set(name, value)
+  constructor(enclosing: Environment | null = null) {
+    this.enclosing = enclosing;
+  }
+
+  define(name: string, value: unknown) {
+    this.values.set(name, value);
+  }
+
+  assign(name: Token, value: unknown) {
+    if (this.values.has(name.lexeme)) {
+      this.values.set(name.lexeme, value);
+      return;
     }
 
-    get(name: Token): unknown {
-        if (this.values.has(name.lexeme)) {
-            return this.values.get(name.lexeme)
-        }
-        throw new LoxRuntimeError(name, `Undefined variable "${name.lexeme}"`)
+    if (this.enclosing) {
+      this.enclosing.assign(name, value);
+      return;
     }
 
-    // for debugging mainly...
-    toString() {
-        return this.values.entries()
+    throw new LoxRuntimeError(name, `Undefined variable "${name.lexeme}"`);
+  }
+
+  get(name: Token): unknown {
+    if (this.values.has(name.lexeme)) {
+      return this.values.get(name.lexeme);
     }
+
+    if (this.enclosing) {
+      return this.enclosing.get(name);
+    }
+    throw new LoxRuntimeError(name, `Undefined variable "${name.lexeme}"`);
+  }
+
+  // for debugging mainly...
+  toString() {
+    return this.values.entries();
+  }
 }

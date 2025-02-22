@@ -5,8 +5,8 @@ import { expandGlob } from "https://deno.land/std@0.224.0/fs/expand_glob.ts";
 const files = expandGlob(`${import.meta.dirname}/fixtures/*`);
 
 function run(source: string) {
-  const runner = new Runner()
-  return runner.run(source)
+  const runner = new Runner();
+  return runner.run(source);
 }
 
 function assertCompiles(source: string) {
@@ -45,8 +45,8 @@ Deno.test("reserved", () => {
 });
 
 Deno.test("execute: numbers", () => {
-  run("2 + 2;")
-  run("2 * 2;")
+  run("2 + 2;");
+  run("2 * 2;");
 });
 
 Deno.test("execute: strings", () => {
@@ -59,12 +59,38 @@ Deno.test("execute: mixed", () => {
   run(`"Hello " + 100;`);
 });
 
+/**
+ * We are using the return of values from the interpreter
+ * mostly for testing
+ * if this breaks the functionality of the interpreter
+ * we can find a different way (e.g. scraping console or threading
+ * a different `output` into things...).
+ *
+ * We could:
+ *
+ * - Pass around stdout / stdin functions (which default to console) and use them in tests
+ * - Use a different `output` object that we can inspect
+ * - Use a different `input` object that we can control
+ */
 Deno.test("execute: variables", () => {
   const result = run(`var a = 1; var b = 2; print(a + b);`);
-  // we are using the return of values from the interpreter
-  // mostly for testing
-  // if this breaks the functionality of the interpreter
-  // we can find a different way (e.g. scraping console or threading
-  // a different `output` into things...). For now, this seems okay
   assertEquals(result, [1, 2, 3]);
-})
+});
+
+Deno.test("execute: assignment", () => {
+  const result = run(`var a = 1; a = 2; print(a);`);
+  assertEquals(result, [1, undefined, 2]);
+});
+
+Deno.test("execute: scope", () => {
+  const result = run(`var a = 1; { var a = 2; print(a); } print(a);`);
+  // this is
+  assertEquals(result, [1, undefined, 1]);
+});
+
+Deno.test("boom", () => {
+  assertEquals(
+    "FINISH THIS",
+    "https://craftinginterpreters.com/statements-and-state.html#challenges",
+  );
+});

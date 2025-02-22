@@ -1,5 +1,5 @@
 import { reportLoxError } from "./Error.ts";
-import { Unary, Variable } from "./Expr.ts";
+import { Assign, Unary, Variable } from "./Expr.ts";
 import { Literal } from "./Expr.ts";
 import { Grouping } from "./Expr.ts";
 import { Binary, Expr } from "./Expr.ts";
@@ -15,7 +15,7 @@ export class ParseError extends Error {
 }
 
 export class Parser {
-  constructor(protected tokens: Token[], private current = 0) { }
+  constructor(protected tokens: Token[], private current = 0) {}
 
   public parse() {
     const statements: Stmt[] = [];
@@ -38,7 +38,7 @@ export class Parser {
       return this.statement();
     } catch (_error: unknown) {
       this.synchronize();
-      return null
+      return null;
     }
   }
 
@@ -51,7 +51,7 @@ export class Parser {
     }
 
     this.consume(TokenType.SEMICOLON, "Expect ';' after variable declaration.");
-    return new Stmts.Var(name, initializer!)
+    return new Stmts.Var(name, initializer!);
   }
 
   statement(): Stmt {
@@ -59,8 +59,27 @@ export class Parser {
       return this.printStatement();
     }
 
+    if (this.match(TokenType.LEFT_BRACE)) {
+      return new Stmts.Block(this.block());
+    }
+
     return this.expressionStatement();
   }
+
+  block(): Stmt[] {
+    const staments: Stmt[] = [];
+
+    while (!this.check(TokenType.RIGHT_BRACE) && !this.isAtEnd()) {
+      const declaration = this.declaration();
+      if (declaration) {
+        staments.push(declaration);
+      }
+    }
+
+    this.consume(TokenType.RIGHT_BRACE, "Expect '}' after block.");
+    return staments;
+  }
+
   expressionStatement(): Stmt {
     const expr = this.expression();
     this.consume(TokenType.SEMICOLON, "Expect ';' after value.");
@@ -74,7 +93,25 @@ export class Parser {
   }
 
   expression(): Expr {
-    return this.equality();
+    return this.assignment();
+  }
+
+  assignment(): Expr {
+    const expr: Expr = this.equality();
+
+    if (this.match(TokenType.EQUAL)) {
+      const equals = this.previous();
+      const value = this.assignment();
+
+      if (expr instanceof Variable) {
+        const name = expr.name;
+        return new Assign(name, value);
+      }
+
+      this.error(equals, "Invalid assignment target.");
+    }
+
+    return expr;
   }
 
   equality(): Expr {
@@ -151,7 +188,7 @@ export class Parser {
     }
 
     if (this.match(TokenType.IDENTIFIER)) {
-      return new Variable(this.previous())
+      return new Variable(this.previous());
     }
 
     if (this.match(TokenType.LEFT_PAREN)) {

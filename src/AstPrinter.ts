@@ -1,4 +1,5 @@
 import {
+  Assign,
   Binary,
   Expr,
   Grouping,
@@ -9,34 +10,41 @@ import {
 } from "./Expr.ts";
 
 import {
+  Block,
   Expression,
   Print,
   Stmt,
   Var,
-  type Visitor as StatementVisitor
+  type Visitor as StatementVisitor,
 } from "./Stmt.ts";
 
-
-export class AstPrinter implements ExpressionVisitor<string>, StatementVisitor<string> {
+export class AstPrinter
+  implements ExpressionVisitor<string>, StatementVisitor<string> {
+  visitBlockStmt(stmt: Block): string {
+    return stmt.statements.map((stmt) => stmt.accept(this)).join("");
+  }
+  visitAssignExpr(expr: Assign): string {
+    return expr.accept(this);
+  }
 
   visitVarStmt(stmt: Var): string {
-    return this.print(stmt)
+    return this.print(stmt);
   }
 
   visitVariableExpr(expr: Variable): string {
-    return expr.accept(this)
+    return expr.accept(this);
   }
 
   print(stmt: Stmt) {
-    return stmt.accept(this)
+    return stmt.accept(this);
   }
 
   visitExpressionStmt(stmt: Expression): string {
-    return stmt.expression.accept(this)
+    return stmt.expression.accept(this);
   }
 
   visitPrintStmt(stmt: Print): string {
-    return stmt.accept(this)
+    return stmt.accept(this);
   }
 
   visitExpr(expr: Expr): string {
@@ -66,17 +74,17 @@ export class AstPrinter implements ExpressionVisitor<string>, StatementVisitor<s
   }
 
   printExpr(expr: Expr) {
-    return expr.accept(this)
+    return expr.accept(this);
   }
 }
 
 export function print(stmts: Stmt[]): string {
-  const results: string[] = []
-  const printer = new AstPrinter()
-  stmts.forEach(stmt => {
+  const results: string[] = [];
+  const printer = new AstPrinter();
+  stmts.forEach((stmt) => {
     results.push(
-      printer.print(stmt)
-    )
-  })
-  return results.join('')
+      printer.print(stmt),
+    );
+  });
+  return results.join("");
 }
