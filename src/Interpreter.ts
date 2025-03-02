@@ -41,6 +41,9 @@ export class Interpreter
       } else {
         console.error(e);
       }
+
+      // deno-lint-ignore no-explicit-any
+      results.push((e as any).message ?? "Error");
     }
 
     return results;

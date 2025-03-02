@@ -1,4 +1,4 @@
-import { assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { compile, Runner } from "./main.ts";
 import { expandGlob } from "https://deno.land/std@0.224.0/fs/expand_glob.ts";
 
@@ -88,9 +88,22 @@ Deno.test("execute: scope", () => {
   assertEquals(result, [1, undefined, 1]);
 });
 
-Deno.test("boom", () => {
-  assertEquals(
-    "FINISH THIS",
-    "https://craftinginterpreters.com/statements-and-state.html#challenges",
-  );
+Deno.test("8 challenge 1: make uninitialied access an error", () => {
+  const result = run(`
+// No initializers.
+var a;
+var b;
+
+a = "assigned";
+print a; // OK, was assigned first.
+print b; // Error!
+    `);
+
+  const print = result?.find((r) => r === "assigned");
+  assert(print, `Expected "assigned" but got ${result}}`);
+
+  const error = result!.find((r) => {
+    return r === `Attempted to access "b" before it was initialized.`;
+  });
+  assert(error, `Expected an error but got ${result}}`);
 });

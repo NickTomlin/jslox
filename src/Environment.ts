@@ -29,6 +29,14 @@ export class Environment {
 
   get(name: Token): unknown {
     if (this.values.has(name.lexeme)) {
+      // TODO: i'm not sure about this check
+      // do we allow var a = nil?
+      if (this.values.get(name.lexeme) === null) {
+        throw new LoxRuntimeError(
+          name,
+          `Attempted to access "${name.lexeme}" before it was initialized.`,
+        );
+      }
       return this.values.get(name.lexeme);
     }
 
