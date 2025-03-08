@@ -27,6 +27,12 @@ export class Literal implements Expr {
     return visitor.visitLiteralExpr(this);
   }
 }
+export class Logical implements Expr {
+  constructor(public readonly left: Expr, public readonly  operator: Token, public readonly  right: Expr) {}
+  accept<R>(visitor: Visitor<R>): R {
+    return visitor.visitLogicalExpr(this);
+  }
+}
 export class Unary implements Expr {
   constructor(public readonly operator: Token, public readonly  right: Expr) {}
   accept<R>(visitor: Visitor<R>): R {
@@ -45,6 +51,7 @@ export class Variable implements Expr {
 visitBinaryExpr(expr: Binary): R;
 visitGroupingExpr(expr: Grouping): R;
 visitLiteralExpr(expr: Literal): R;
+visitLogicalExpr(expr: Logical): R;
 visitUnaryExpr(expr: Unary): R;
 visitVariableExpr(expr: Variable): R;
     }

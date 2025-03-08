@@ -2,7 +2,7 @@ import { reportLoxError } from "./Error.ts";
 import { Assign, Unary, Variable } from "./Expr.ts";
 import { Literal } from "./Expr.ts";
 import { Grouping } from "./Expr.ts";
-import { Binary, Expr } from "./Expr.ts";
+import { Binary, Expr, Logical } from "./Expr.ts";
 import * as Stmts from "./Stmt.ts";
 import { Stmt } from "./Stmt.ts";
 import { Token } from "./Token.ts";
@@ -113,8 +113,32 @@ export class Parser {
     return this.assignment();
   }
 
+  and() {
+    let expr = this.equality();
+
+    while (this.match(TokenType.AND)) {
+      const operator = this.previous();
+      const right = this.equality();
+      expr = new Logical(expr, operator, right);
+    }
+
+    return expr;
+  }
+
+  or() {
+    let expr = this.and();
+
+    while (this.match(TokenType.OR)) {
+      const operator = this.previous();
+      const right = this.and();
+      expr = new Logical(expr, operator, right);
+    }
+
+    return expr;
+  }
+
   assignment(): Expr {
-    const expr: Expr = this.equality();
+    const expr: Expr = this.or();
 
     if (this.match(TokenType.EQUAL)) {
       const equals = this.previous();

@@ -6,6 +6,7 @@ import {
   Expr,
   Grouping,
   Literal,
+  Logical,
   Unary,
   Variable,
   type Visitor as ExpressionVisitor,
@@ -28,6 +29,17 @@ import { TokenType } from "./TokenType.ts";
 
 export class Interpreter
   implements ExpressionVisitor<unknown>, StatementVisitor<unknown> {
+  visitLogicalExpr(expr: Logical): unknown {
+    const left = this.evaluate(expr.left);
+
+    if (expr.operator.type === TokenType.OR) {
+      if (this.isTruthy(left)) return left;
+    } else {
+      if (!this.isTruthy(left)) return left;
+    }
+
+    return this.evaluate(expr.right);
+  }
   visitIfStmt(stmt: If): unknown {
     if (this.isTruthy(this.evaluate(stmt.condition))) {
       console.log(stmt.condition, stmt.condition.accept(this));

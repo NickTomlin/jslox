@@ -3,8 +3,13 @@ if (false) {
 } else {
     print "should-happen";
 }
-// expected stdout: should-happen
 
-// https://craftinginterpreters.com/control-flow.html#logical-operators
-print "hi" or 2; // expected stdout: hi
-print nil or "yes"; // expected stdout: yes
+print "hi" or 2;
+print nil or "yes";
+print nil and "should-not-yes";
+
+// expected stdout:
+// should-happen
+// hi
+// yes
+// null
