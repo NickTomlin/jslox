@@ -1,8 +1,10 @@
 {
   "tasks": {
     "generate": "deno run --allow-write src/util/GenerateAst.ts src",
+    "lox": "deno run -A src/main.ts",
     "dev": "deno run --watch src/main.ts",
     "test": "deno test --allow-read",
+    "test:golden": "goldentests ./src/main.ts src/fixtures '// '",
     "test:watch": "deno test --allow-read --watch"
   },
   "exclude": [

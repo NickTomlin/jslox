@@ -1,0 +1,10 @@
+if (false) {
+    print "should-not-happen";
+} else {
+    print "should-happen";
+}
+// expected stdout: should-happen
+
+// https://craftinginterpreters.com/control-flow.html#logical-operators
+print "hi" or 2; // expected stdout: hi
+print nil or "yes"; // expected stdout: yes

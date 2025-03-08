@@ -9,3 +9,8 @@ https://craftinginterpreters.com/
    - Tested with Deno 2+
 2. Run tests `deno run test`
 3. Run main `deno run -A src/main.ts`
+
+## Golden tests
+
+This project uses [golden tests](https://github.com/jfecher/golden-tests).
+Install via the instructions then run `deno run test:golden`

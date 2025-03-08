@@ -13,6 +13,7 @@ import {
 import {
   Block,
   Expression,
+  If,
   Print,
   Stmt,
   Var,
@@ -27,6 +28,17 @@ import { TokenType } from "./TokenType.ts";
 
 export class Interpreter
   implements ExpressionVisitor<unknown>, StatementVisitor<unknown> {
+  visitIfStmt(stmt: If): unknown {
+    if (this.isTruthy(this.evaluate(stmt.condition))) {
+      console.log(stmt.condition, stmt.condition.accept(this));
+      return this.execute(stmt.thenBranch);
+    } else if (stmt.elseBranch !== null) {
+      return this.execute(stmt.elseBranch);
+    }
+
+    return null;
+  }
+
   private environment = new Environment();
 
   public interpret(statements: Stmt[]): unknown[] {
@@ -187,8 +199,7 @@ export class Interpreter
 
   isTruthy(object: unknown): boolean {
     if (object == null) return false;
-    // todo: do we want to just do Boolean(object)?
-    if (object instanceof Boolean) return object as boolean;
+    if (typeof object === "boolean") { return object as boolean }
     return true;
   }
 

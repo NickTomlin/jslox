@@ -1,3 +1,5 @@
+#!/usr/bin/env -S deno run --allow-read --allow-write --allow-net
+
 import { Interpreter } from "./Interpreter.ts";
 import { Parser } from "./Parser.ts";
 import { Scanner } from "./Scanner.ts";
@@ -29,11 +31,7 @@ export class Runner {
 
 async function runFile(filePath: string) {
   const text = await Deno.readTextFile(filePath);
-  const { errors } = compile(text);
-
-  if (errors) {
-    Deno.exit(65);
-  }
+  new Runner().run(text);
 }
 
 export async function runPrompt() {
@@ -43,7 +41,7 @@ export async function runPrompt() {
   while (true) {
     await Deno.stdout.write(encoder.encode("> "));
     const buffer = new Uint8Array(1024);
-    const n = <number> await Deno.stdin.read(buffer);
+    const n = <number>await Deno.stdin.read(buffer);
     const input = decoder.decode(buffer.subarray(0, n)).trim();
 
     if (input.toLowerCase() === "exit") {
@@ -67,9 +65,6 @@ async function main(args: (string | number)[]) {
   } else {
     await runPrompt();
   }
-
-  // Process the arguments
-  console.log("Arguments provided:", args);
 }
 
 if (import.meta.main) {
