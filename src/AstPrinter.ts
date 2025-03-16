@@ -17,8 +17,8 @@ import {
   Print,
   Stmt,
   Var,
-  While,
   type Visitor as StatementVisitor,
+  While,
 } from "./Stmt.ts";
 
 export class AstPrinter

@@ -83,6 +83,9 @@ export async function generate(args: string[]) {
     Variable: "name: Token",
   });
 
+  /*
+  Note, this doesn't include things like `for` which is desugared into a `while`
+  */
   await defineAst(outputDir, "Stmt", {
     Block: "statements: Stmt[]",
     If: "condition: Expr, thenBranch: Stmt, elseBranch: Stmt | null",

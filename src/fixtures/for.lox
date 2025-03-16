@@ -1,0 +1,5 @@
+for (var i = 0; i < 3; i = i + 1) print "hi " + i;
+// expected stdout:
+// hi 0
+// hi 1
+// hi 2
