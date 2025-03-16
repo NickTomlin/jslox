@@ -30,7 +30,6 @@ jobs:
         with:
           deno-version: v2.x
 
-      # Uncomment this step to verify the use of 'deno fmt' on each commit.
       - name: Verify formatting
         run: deno fmt --check
 
@@ -38,7 +37,7 @@ jobs:
         run: deno lint
 
       - name: Run tests
-        run: deno test:unit
+        run: deno run test:unit
 
       - name: Install Golden Tests
         uses: baptiste0928/cargo-install@v3
@@ -46,6 +45,6 @@ jobs:
           crate: goldentests
           version: latest
           features: binary
-        
+
       - name: Run golden tests
         run: deno run test:golden
