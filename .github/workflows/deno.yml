@@ -39,3 +39,8 @@ jobs:
 
       - name: Run tests
         run: deno test -A
+
+      - name: Run Golden Tests
+        uses: cargo-bins/cargo-binstall@main
+      - run: cargo binstall goldentests --features binary -y
+      - run: deno run test:golden
