@@ -19,7 +19,12 @@ export class ${className} implements ${baseName} {
 }`.trim();
 }
 
-function defineAst(outputDir: string, baseName: string, types: TypeDefinition) {
+function defineAst(
+  outputDir: string,
+  baseName: string,
+  types: TypeDefinition,
+  imports: string[] = [],
+) {
   const path = `${outputDir}/${baseName}.ts`;
 
   /**
@@ -33,13 +38,12 @@ function defineAst(outputDir: string, baseName: string, types: TypeDefinition) {
    * export const Expr { Binary, Grouping, Literal, Unary, ... }
    */
   const preamble = `
-    import { Token } from "./Token.ts";
+${imports.join("\n")}
+import { Token } from "./Token.ts";
 
-    export abstract class ${baseName} {
-        abstract accept<R>(visitor: Visitor<R>): R;
-    }
-
-    `.trim();
+export abstract class ${baseName} {
+    abstract accept<R>(visitor: Visitor<R>): R;
+}`.trim();
 
   const typeDefinitions = Object.entries(types).map(([className, params]) => {
     return defineType(baseName, className, params);
@@ -70,11 +74,26 @@ export async function generate(args: string[]) {
   const outputDir = args[0];
 
   await defineAst(outputDir, "Expr", {
+    Assign: "name: Token, value: Expr",
     Binary: "left: Expr, operator: Token, right: Expr",
     Grouping: "expression: Expr",
     Literal: "value: unknown",
+    Logical: "left: Expr, operator: Token, right: Expr",
     Unary: "operator: Token, right: Expr",
+    Variable: "name: Token",
   });
+
+  /*
+  Note, this doesn't include things like `for` which is desugared into a `while`
+  */
+  await defineAst(outputDir, "Stmt", {
+    Block: "statements: Stmt[]",
+    If: "condition: Expr, thenBranch: Stmt, elseBranch: Stmt | null",
+    Expression: "expression: Expr",
+    Print: "expression: Expr",
+    Var: "name: Token, initializer: Expr",
+    While: "condition: Expr, body: Stmt",
+  }, [`import { Expr } from "./Expr.ts";`]);
 }
 
 if (import.meta.main) {

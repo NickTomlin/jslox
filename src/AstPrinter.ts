@@ -1,14 +1,65 @@
 import {
+  Assign,
   Binary,
   Expr,
   Grouping,
   Literal,
+  Logical,
   Unary,
-  type Visitor,
+  Variable,
+  type Visitor as ExpressionVisitor,
 } from "./Expr.ts";
 
-export class AstPrinter implements Visitor<string> {
-  print(expr: Expr): string {
+import {
+  Block,
+  Expression,
+  If,
+  Print,
+  Stmt,
+  Var,
+  type Visitor as StatementVisitor,
+  While,
+} from "./Stmt.ts";
+
+export class AstPrinter
+  implements ExpressionVisitor<string>, StatementVisitor<string> {
+  visitIfStmt(stmt: If): string {
+    return stmt.accept(this);
+  }
+  visitWhileStmt(stmt: While): string {
+    return stmt.accept(this);
+  }
+  visitLogicalExpr(expr: Logical): string {
+    return expr.accept(this);
+  }
+  visitBlockStmt(stmt: Block): string {
+    return stmt.statements.map((stmt) => stmt.accept(this)).join("");
+  }
+  visitAssignExpr(expr: Assign): string {
+    return expr.accept(this);
+  }
+
+  visitVarStmt(stmt: Var): string {
+    return this.print(stmt);
+  }
+
+  visitVariableExpr(expr: Variable): string {
+    return expr.accept(this);
+  }
+
+  print(stmt: Stmt) {
+    return stmt.accept(this);
+  }
+
+  visitExpressionStmt(stmt: Expression): string {
+    return stmt.expression.accept(this);
+  }
+
+  visitPrintStmt(stmt: Print): string {
+    return stmt.accept(this);
+  }
+
+  visitExpr(expr: Expr): string {
     return expr.accept(this);
   }
 
@@ -33,8 +84,19 @@ export class AstPrinter implements Visitor<string> {
     const printedExpers = exprs.map((exp) => " " + exp.accept(this));
     return [`(${name}`, ...printedExpers, ")"].join("");
   }
+
+  printExpr(expr: Expr) {
+    return expr.accept(this);
+  }
 }
 
-export function print(expr: Expr): string {
-  return new AstPrinter().print(expr);
+export function print(stmts: Stmt[]): string {
+  const results: string[] = [];
+  const printer = new AstPrinter();
+  stmts.forEach((stmt) => {
+    results.push(
+      printer.print(stmt),
+    );
+  });
+  return results.join("");
 }

@@ -1,0 +1,15 @@
+if (false) {
+    print "should-not-happen";
+} else {
+    print "should-happen";
+}
+
+print "hi" or 2;
+print nil or "yes";
+print nil and "should-not-yes";
+
+// expected stdout:
+// should-happen
+// hi
+// yes
+// null

@@ -1,8 +1,10 @@
 import { reportLoxError } from "./Error.ts";
-import { Unary } from "./Expr.ts";
+import { Assign, Unary, Variable } from "./Expr.ts";
 import { Literal } from "./Expr.ts";
 import { Grouping } from "./Expr.ts";
-import { Binary, Expr } from "./Expr.ts";
+import { Binary, Expr, Logical } from "./Expr.ts";
+import * as Stmts from "./Stmt.ts";
+import { Stmt } from "./Stmt.ts";
 import { Token } from "./Token.ts";
 import { TokenType } from "./TokenType.ts";
 
@@ -16,19 +18,203 @@ export class Parser {
   constructor(protected tokens: Token[], private current = 0) {}
 
   public parse() {
+    const statements: Stmt[] = [];
+    while (!this.isAtEnd()) {
+      const declaration = this.declaration();
+      if (declaration) {
+        statements.push(declaration);
+      }
+    }
+
+    return statements;
+  }
+
+  declaration() {
     try {
-      return this.expression();
-    } catch (e: unknown) {
-      if (e instanceof ParseError) {
-        return null;
+      if (this.match(TokenType.VAR)) {
+        return this.varDeclaration();
       }
 
-      throw e;
+      return this.statement();
+    } catch (_error: unknown) {
+      this.synchronize();
+      return null;
     }
   }
 
+  varDeclaration(): Stmt {
+    const name = this.consume(TokenType.IDENTIFIER, "Expect variable name.");
+
+    let initializer = null;
+    if (this.match(TokenType.EQUAL)) {
+      initializer = this.expression();
+    }
+
+    this.consume(TokenType.SEMICOLON, "Expect ';' after variable declaration.");
+    return new Stmts.Var(name, initializer!);
+  }
+
+  statement(): Stmt {
+    if (this.match(TokenType.FOR)) {
+      return this.forStatement();
+    }
+    if (this.match(TokenType.IF)) {
+      return this.ifStatement();
+    }
+
+    if (this.match(TokenType.PRINT)) {
+      return this.printStatement();
+    }
+
+    if (this.match(TokenType.WHILE)) {
+      return this.whileStatement();
+    }
+
+    if (this.match(TokenType.LEFT_BRACE)) {
+      return new Stmts.Block(this.block());
+    }
+
+    return this.expressionStatement();
+  }
+
+  forStatement(): Stmt {
+    this.consume(TokenType.LEFT_PAREN, "Expect '(' after 'for'.");
+    let initializer: Stmt | null = null;
+    if (this.match(TokenType.SEMICOLON)) {
+      initializer = null;
+    } else if (this.match(TokenType.VAR)) {
+      initializer = this.varDeclaration();
+    } else {
+      initializer = this.expressionStatement();
+    }
+
+    let condition: Expr | null = null;
+    if (!this.check(TokenType.SEMICOLON)) {
+      condition = this.expression();
+    }
+
+    this.consume(TokenType.SEMICOLON, "Expect ';' after loop condition");
+
+    let increment: Expr | null = null;
+    if (!this.check(TokenType.RIGHT_PAREN)) {
+      increment = this.expression();
+    }
+    this.consume(TokenType.RIGHT_PAREN, "Expect ')' after for clauses.");
+    let body = this.statement();
+
+    if (increment != null) {
+      body = new Stmts.Block(
+        [
+          body,
+          new Stmts.Expression(increment),
+        ],
+      );
+    }
+
+    if (condition == null) {
+      condition = new Literal(true);
+    }
+    body = new Stmts.While(condition, body);
+
+    if (initializer != null) {
+      body = new Stmts.Block([initializer, body]);
+    }
+
+    return body;
+  }
+
+  block(): Stmt[] {
+    const staments: Stmt[] = [];
+
+    while (!this.check(TokenType.RIGHT_BRACE) && !this.isAtEnd()) {
+      const declaration = this.declaration();
+      if (declaration) {
+        staments.push(declaration);
+      }
+    }
+
+    this.consume(TokenType.RIGHT_BRACE, "Expect '}' after block.");
+    return staments;
+  }
+
+  whileStatement(): Stmt {
+    this.consume(TokenType.LEFT_PAREN, "Expect '(' after 'while'.");
+    const condition = this.expression();
+    this.consume(TokenType.RIGHT_PAREN, "Expect ')' after condition.");
+    const body = this.statement();
+    return new Stmts.While(condition, body);
+  }
+
+  expressionStatement(): Stmt {
+    const expr = this.expression();
+    this.consume(TokenType.SEMICOLON, "Expect ';' after value.");
+    return new Stmts.Expression(expr);
+  }
+
+  ifStatement(): Stmt {
+    this.consume(TokenType.LEFT_PAREN, "Expect '(' after 'if'.");
+    const condition = this.expression();
+    this.consume(TokenType.RIGHT_PAREN, "Expect ')' after if condition.");
+
+    const thenBranch = this.statement();
+    let elseBranch = null;
+    if (this.match(TokenType.ELSE)) {
+      elseBranch = this.statement();
+    }
+
+    return new Stmts.If(condition, thenBranch, elseBranch);
+  }
+
+  printStatement() {
+    const value: Expr = this.expression();
+    this.consume(TokenType.SEMICOLON, "Expect ';' after value.");
+    return new Stmts.Print(value);
+  }
+
   expression(): Expr {
-    return this.equality();
+    return this.assignment();
+  }
+
+  and() {
+    let expr = this.equality();
+
+    while (this.match(TokenType.AND)) {
+      const operator = this.previous();
+      const right = this.equality();
+      expr = new Logical(expr, operator, right);
+    }
+
+    return expr;
+  }
+
+  or() {
+    let expr = this.and();
+
+    while (this.match(TokenType.OR)) {
+      const operator = this.previous();
+      const right = this.and();
+      expr = new Logical(expr, operator, right);
+    }
+
+    return expr;
+  }
+
+  assignment(): Expr {
+    const expr: Expr = this.or();
+
+    if (this.match(TokenType.EQUAL)) {
+      const equals = this.previous();
+      const value = this.assignment();
+
+      if (expr instanceof Variable) {
+        const name = expr.name;
+        return new Assign(name, value);
+      }
+
+      this.error(equals, "Invalid assignment target.");
+    }
+
+    return expr;
   }
 
   equality(): Expr {
@@ -102,6 +288,10 @@ export class Parser {
 
     if (this.match(TokenType.NUMBER, TokenType.STRING)) {
       return new Literal(this.previous().literal);
+    }
+
+    if (this.match(TokenType.IDENTIFIER)) {
+      return new Variable(this.previous());
     }
 
     if (this.match(TokenType.LEFT_PAREN)) {
