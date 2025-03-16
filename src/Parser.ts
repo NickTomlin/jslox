@@ -15,7 +15,7 @@ export class ParseError extends Error {
 }
 
 export class Parser {
-  constructor(protected tokens: Token[], private current = 0) { }
+  constructor(protected tokens: Token[], private current = 0) {}
 
   public parse() {
     const statements: Stmt[] = [];
@@ -58,8 +58,13 @@ export class Parser {
     if (this.match(TokenType.IF)) {
       return this.ifStatement();
     }
+
     if (this.match(TokenType.PRINT)) {
       return this.printStatement();
+    }
+
+    if (this.match(TokenType.WHILE)) {
+      return this.whileStatement();
     }
 
     if (this.match(TokenType.LEFT_BRACE)) {
@@ -83,6 +88,14 @@ export class Parser {
     return staments;
   }
 
+  whileStatement(): Stmt {
+    this.consume(TokenType.LEFT_PAREN, "Expect '(' after 'while'.");
+    const condition = this.expression();
+    this.consume(TokenType.RIGHT_PAREN, "Expect ')' after condition.");
+    const body = this.statement();
+    return new Stmts.While(condition, body);
+  }
+
   expressionStatement(): Stmt {
     const expr = this.expression();
     this.consume(TokenType.SEMICOLON, "Expect ';' after value.");
@@ -94,7 +107,7 @@ export class Parser {
     const condition = this.expression();
     this.consume(TokenType.RIGHT_PAREN, "Expect ')' after if condition.");
 
-    const thenBranch = this.statement()
+    const thenBranch = this.statement();
     let elseBranch = null;
     if (this.match(TokenType.ELSE)) {
       elseBranch = this.statement();

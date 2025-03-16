@@ -4,6 +4,7 @@ import {
   Expr,
   Grouping,
   Literal,
+  Logical,
   Unary,
   Variable,
   type Visitor as ExpressionVisitor,
@@ -12,14 +13,25 @@ import {
 import {
   Block,
   Expression,
+  If,
   Print,
   Stmt,
   Var,
+  While,
   type Visitor as StatementVisitor,
 } from "./Stmt.ts";
 
 export class AstPrinter
   implements ExpressionVisitor<string>, StatementVisitor<string> {
+  visitIfStmt(stmt: If): string {
+    return stmt.accept(this);
+  }
+  visitWhileStmt(stmt: While): string {
+    return stmt.accept(this);
+  }
+  visitLogicalExpr(expr: Logical): string {
+    return expr.accept(this);
+  }
   visitBlockStmt(stmt: Block): string {
     return stmt.statements.map((stmt) => stmt.accept(this)).join("");
   }

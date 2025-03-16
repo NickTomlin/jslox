@@ -1,0 +1,9 @@
+var x = 0;
+while (x < 3) {
+    print "hi " + x;
+    x = x + 1;
+}
+// expected stdout:
+// hi 0
+// hi 1
+// hi 2

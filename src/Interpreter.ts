@@ -19,6 +19,7 @@ import {
   Stmt,
   Var,
   type Visitor as StatementVisitor,
+  While,
 } from "./Stmt.ts";
 import { Token } from "./Token.ts";
 import { TokenType } from "./TokenType.ts";
@@ -29,6 +30,11 @@ import { TokenType } from "./TokenType.ts";
 
 export class Interpreter
   implements ExpressionVisitor<unknown>, StatementVisitor<unknown> {
+  visitWhileStmt(stmt: While) {
+    while (this.isTruthy(this.evaluate(stmt.condition))) {
+      this.execute(stmt.body);
+    }
+  }
   visitLogicalExpr(expr: Logical): unknown {
     const left = this.evaluate(expr.left);
 
@@ -211,7 +217,7 @@ export class Interpreter
 
   isTruthy(object: unknown): boolean {
     if (object == null) return false;
-    if (typeof object === "boolean") { return object as boolean }
+    if (typeof object === "boolean") return object as boolean;
     return true;
   }
 
