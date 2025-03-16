@@ -1,20 +1,24 @@
 # jslox
 
-This is a Deno implemention the lox language from crafting interpreters.
-https://craftinginterpreters.com/
+This is a Deno implemention the toy lox language from
+[crafting interpreters](https://craftinginterpreters.com).
 
 ## Running
 
 1. [Install deno](https://docs.deno.com/runtime/fundamentals/installation/)
    - Tested with Deno 2+
-2. Run tests `deno run test`
+2. Run `lox`
+   - Repl: `deno run lox`
+   - File: `deno run lox <file>` (e.g. `deno run lox src/fixtures/logic.lox`)
+
+### Tests
+
+1. Run tests `deno run test`
    - Ensure that you have `goldentests` installed, otherwise use
      `deno run test:unit`
-3. Run main `deno run -A src/main.ts`
+2. Run main `deno run -A src/main.ts`
 
-## Golden tests
-
-This project uses [golden tests](https://github.com/jfecher/golden-tests).
+Note: This project uses [golden tests](https://github.com/jfecher/golden-tests).
 Install via the instructions then run `deno run test:golden`
 
 ## Attribution
