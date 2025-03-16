@@ -37,7 +37,7 @@ jobs:
         run: deno lint
 
       - name: Run tests
-        run: deno test:unit
+        run: deno run test:unit
 
       - name: Install Golden Tests
         uses: baptiste0928/cargo-install@v3
