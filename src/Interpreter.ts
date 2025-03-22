@@ -3,6 +3,7 @@ import { LoxRuntimeError, reportRuntimeError } from "./Error.ts";
 import {
   Assign,
   Binary,
+  Call,
   Expr,
   Grouping,
   Literal,
@@ -11,9 +12,12 @@ import {
   Variable,
   type Visitor as ExpressionVisitor,
 } from "./Expr.ts";
+import { LoxCallable } from "./LoxCallable.ts";
+import { LoxFunction } from "./LoxFunction.ts";
 import {
   Block,
   Expression,
+  Function,
   If,
   Print,
   Stmt,
@@ -30,6 +34,44 @@ import { TokenType } from "./TokenType.ts";
 
 export class Interpreter
   implements ExpressionVisitor<unknown>, StatementVisitor<unknown> {
+  globals = new Environment();
+  private environment = this.globals;
+
+  constructor() {
+    this.globals.define(
+      "clock",
+      {
+        arity: () => 0,
+        call: () => Date.now() / 1000,
+      } satisfies LoxCallable,
+    );
+  }
+
+  visitFunctionStmt(stmt: Function) {
+    const fun = new LoxFunction(stmt);
+    this.environment.define(stmt.name.lexeme, fun);
+    return null;
+  }
+
+  visitCallExpr(expr: Call): unknown {
+    const callee = this.evaluate(expr.callee);
+    const args = expr.args.map((arg) => this.evaluate(arg));
+    if (!LoxCallable.isCallable(callee)) {
+      throw new LoxRuntimeError(
+        expr.paren,
+        "Can only call functions and classes",
+      );
+    }
+    const fun = callee;
+    if (args.length !== fun.arity()) {
+      throw new LoxRuntimeError(
+        expr.paren,
+        `Expected ${fun.arity()} arguments but got ${args.length}`,
+      );
+    }
+
+    return fun.call(this, args);
+  }
   visitWhileStmt(stmt: While) {
     while (this.isTruthy(this.evaluate(stmt.condition))) {
       this.execute(stmt.body);
@@ -55,8 +97,6 @@ export class Interpreter
 
     return null;
   }
-
-  private environment = new Environment();
 
   public interpret(statements: Stmt[]): unknown[] {
     const results: unknown[] = [];

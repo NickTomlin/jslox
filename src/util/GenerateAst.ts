@@ -76,6 +76,7 @@ export async function generate(args: string[]) {
   await defineAst(outputDir, "Expr", {
     Assign: "name: Token, value: Expr",
     Binary: "left: Expr, operator: Token, right: Expr",
+    Call: "callee: Expr, paren: Token, args: Expr[]",
     Grouping: "expression: Expr",
     Literal: "value: unknown",
     Logical: "left: Expr, operator: Token, right: Expr",
@@ -90,6 +91,7 @@ export async function generate(args: string[]) {
     Block: "statements: Stmt[]",
     If: "condition: Expr, thenBranch: Stmt, elseBranch: Stmt | null",
     Expression: "expression: Expr",
+    Function: "name: Token, params: Token[], body: Stmt[]",
     Print: "expression: Expr",
     Var: "name: Token, initializer: Expr",
     While: "condition: Expr, body: Stmt",

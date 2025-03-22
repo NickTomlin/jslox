@@ -1,0 +1,28 @@
+import { Environment } from "./Environment.ts";
+import { Interpreter } from "./Interpreter.ts";
+import { LoxCallable } from "./LoxCallable.ts";
+import { Function } from "./Stmt.ts";
+
+export class LoxFunction extends LoxCallable {
+  constructor(private readonly declaration: Function) {
+    super();
+  }
+
+  override arity(): number {
+    return this.declaration.params.length;
+  }
+
+  override toString(): string {
+    return `<fn ${this.declaration.name.lexeme}>`;
+  }
+
+  override call(interpreter: Interpreter, args: unknown[]): unknown {
+    const environment = new Environment(interpreter.globals);
+    this.declaration.params.forEach((param, i) => {
+      environment.define(param.lexeme, args[i]);
+    });
+
+    interpreter.executeBlock(this.declaration.body, environment);
+    return null;
+  }
+}

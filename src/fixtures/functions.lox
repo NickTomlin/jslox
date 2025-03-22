@@ -1,0 +1,13 @@
+fun add(a, b, c) {
+  print a + b + c;
+}
+
+fun sayHi(first, last) {
+  print "Hi, " + first + " " + last + "!";
+}
+
+add(1, 2, 3);
+sayHi("Dear", "Reader");
+// expected stdout:
+// 6
+// Hi, Dear Reader!
