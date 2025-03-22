@@ -14,12 +14,14 @@ import {
 } from "./Expr.ts";
 import { LoxCallable } from "./LoxCallable.ts";
 import { LoxFunction } from "./LoxFunction.ts";
+import { ReturnException } from "./ReturnException.ts";
 import {
   Block,
   Expression,
   Function,
   If,
   Print,
+  Return,
   Stmt,
   Var,
   type Visitor as StatementVisitor,
@@ -45,6 +47,11 @@ export class Interpreter
         call: () => Date.now() / 1000,
       } satisfies LoxCallable,
     );
+  }
+
+  visitReturnStmt(stmt: Return): unknown {
+    const value = stmt.value === null ? null : this.evaluate(stmt.value);
+    throw new ReturnException(value);
   }
 
   visitFunctionStmt(stmt: Function) {

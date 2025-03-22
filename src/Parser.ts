@@ -98,6 +98,10 @@ export class Parser {
       return this.printStatement();
     }
 
+    if (this.match(TokenType.RETURN)) {
+      return this.returnStatement();
+    }
+
     if (this.match(TokenType.WHILE)) {
       return this.whileStatement();
     }
@@ -107,6 +111,16 @@ export class Parser {
     }
 
     return this.expressionStatement();
+  }
+  returnStatement(): Stmts.Stmt {
+    const keyword = this.previous();
+    let value = null;
+    if (!this.check(TokenType.SEMICOLON)) {
+      value = this.expression();
+    }
+
+    this.consume(TokenType.SEMICOLON, "Expect ';' after return value.");
+    return new Stmts.Return(keyword, value);
   }
 
   forStatement(): Stmt {

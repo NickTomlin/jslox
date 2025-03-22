@@ -1,6 +1,7 @@
 import { Environment } from "./Environment.ts";
 import { Interpreter } from "./Interpreter.ts";
 import { LoxCallable } from "./LoxCallable.ts";
+import { ReturnException } from "./ReturnException.ts";
 import { Function } from "./Stmt.ts";
 
 export class LoxFunction extends LoxCallable {
@@ -22,7 +23,15 @@ export class LoxFunction extends LoxCallable {
       environment.define(param.lexeme, args[i]);
     });
 
-    interpreter.executeBlock(this.declaration.body, environment);
+    try {
+      interpreter.executeBlock(this.declaration.body, environment);
+    } catch (err) {
+      if (err instanceof ReturnException) {
+        return err.val;
+      } else {
+        throw err;
+      }
+    }
     return null;
   }
 }

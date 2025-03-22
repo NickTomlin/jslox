@@ -3,11 +3,11 @@ fun add(a, b, c) {
 }
 
 fun sayHi(first, last) {
-  print "Hi, " + first + " " + last + "!";
+  return "Hi, " + first + " " + last + "!";
 }
 
 add(1, 2, 3);
-sayHi("Dear", "Reader");
+print sayHi("Dear", "Reader");
 // expected stdout:
 // 6
 // Hi, Dear Reader!

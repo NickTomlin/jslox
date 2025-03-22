@@ -93,6 +93,7 @@ export async function generate(args: string[]) {
     Expression: "expression: Expr",
     Function: "name: Token, params: Token[], body: Stmt[]",
     Print: "expression: Expr",
+    Return: "keyword: Token, value: Expr | null",
     Var: "name: Token, initializer: Expr",
     While: "condition: Expr, body: Stmt",
   }, [`import { Expr } from "./Expr.ts";`]);

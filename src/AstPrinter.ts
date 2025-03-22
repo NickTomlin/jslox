@@ -17,6 +17,7 @@ import {
   Function,
   If,
   Print,
+  Return,
   Stmt,
   Var,
   type Visitor as StatementVisitor,
@@ -25,6 +26,9 @@ import {
 
 export class AstPrinter
   implements ExpressionVisitor<string>, StatementVisitor<string> {
+  visitReturnStmt(stmt: Return): string {
+    return stmt.accept(this);
+  }
   visitFunctionStmt(stmt: Function): string {
     return stmt.accept(this);
   }
