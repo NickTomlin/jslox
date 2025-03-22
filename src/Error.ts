@@ -10,8 +10,8 @@ export function reportLoxError(token: Token, message: string) {
 }
 
 export function reportRuntimeError(error: LoxRuntimeError) {
-  console.log(
-    `${error.message}\n[${error.token.line}]`,
+  console.error(
+    `[${error.token.line}]: ${error.message}`,
   );
 }
 

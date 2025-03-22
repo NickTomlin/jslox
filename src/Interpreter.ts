@@ -48,7 +48,6 @@ export class Interpreter
   }
   visitIfStmt(stmt: If): unknown {
     if (this.isTruthy(this.evaluate(stmt.condition))) {
-      console.log(stmt.condition, stmt.condition.accept(this));
       return this.execute(stmt.thenBranch);
     } else if (stmt.elseBranch !== null) {
       return this.execute(stmt.elseBranch);
