@@ -55,7 +55,7 @@ export class Interpreter
   }
 
   visitFunctionStmt(stmt: Function) {
-    const fun = new LoxFunction(stmt);
+    const fun = new LoxFunction(stmt, this.environment);
     this.environment.define(stmt.name.lexeme, fun);
     return null;
   }

@@ -5,7 +5,7 @@ import { ReturnException } from "./ReturnException.ts";
 import { Function } from "./Stmt.ts";
 
 export class LoxFunction extends LoxCallable {
-  constructor(private readonly declaration: Function) {
+  constructor(private readonly declaration: Function, private readonly closure: Environment) {
     super();
   }
 
@@ -18,7 +18,7 @@ export class LoxFunction extends LoxCallable {
   }
 
   override call(interpreter: Interpreter, args: unknown[]): unknown {
-    const environment = new Environment(interpreter.globals);
+    const environment = new Environment(this.closure);
     this.declaration.params.forEach((param, i) => {
       environment.define(param.lexeme, args[i]);
     });
