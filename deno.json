@@ -1,6 +1,7 @@
 {
   "tasks": {
     "generate": "deno run --allow-write src/util/GenerateAst.ts src",
+    "ci": "deno fmt --check && deno lint && deno run test",
     "lox": "deno run -A src/main.ts",
     "dev": "deno run --watch src/main.ts",
     "test": "deno run test:unit && deno run test:golden",

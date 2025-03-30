@@ -1,8 +1,15 @@
 import { reportLoxError } from "./Error.ts";
-import { Assign, Unary, Variable } from "./Expr.ts";
-import { Literal } from "./Expr.ts";
-import { Grouping } from "./Expr.ts";
-import { Binary, Expr, Logical } from "./Expr.ts";
+import {
+  Assign,
+  Binary,
+  Call,
+  Expr,
+  Grouping,
+  Literal,
+  Logical,
+  Unary,
+  Variable,
+} from "./Expr.ts";
 import * as Stmts from "./Stmt.ts";
 import { Stmt } from "./Stmt.ts";
 import { Token } from "./Token.ts";
@@ -31,6 +38,9 @@ export class Parser {
 
   declaration() {
     try {
+      if (this.match(TokenType.FUN)) {
+        return this.function("function");
+      }
       if (this.match(TokenType.VAR)) {
         return this.varDeclaration();
       }
@@ -40,6 +50,28 @@ export class Parser {
       this.synchronize();
       return null;
     }
+  }
+
+  function(kind: string) {
+    const name = this.consume(TokenType.IDENTIFIER, `Expect ${kind} name.`);
+    this.consume(TokenType.LEFT_PAREN, `Expect '(' after ${kind} name.`);
+    const parameters: Token[] = [];
+    if (!this.check(TokenType.RIGHT_PAREN)) {
+      do {
+        if (parameters.length >= 255) {
+          this.error(this.peek(), "Can't have more than 255 parameters.");
+        }
+
+        parameters.push(
+          this.consume(TokenType.IDENTIFIER, "Expect parameter name."),
+        );
+      } while (this.match(TokenType.COMMA));
+    }
+
+    this.consume(TokenType.RIGHT_PAREN, "Expect ')' after parameters.");
+    this.consume(TokenType.LEFT_BRACE, `Expect '{' before ${kind} body.`);
+    const body = this.block();
+    return new Stmts.Function(name, parameters, body);
   }
 
   varDeclaration(): Stmt {
@@ -66,6 +98,10 @@ export class Parser {
       return this.printStatement();
     }
 
+    if (this.match(TokenType.RETURN)) {
+      return this.returnStatement();
+    }
+
     if (this.match(TokenType.WHILE)) {
       return this.whileStatement();
     }
@@ -75,6 +111,16 @@ export class Parser {
     }
 
     return this.expressionStatement();
+  }
+  returnStatement(): Stmts.Stmt {
+    const keyword = this.previous();
+    let value = null;
+    if (!this.check(TokenType.SEMICOLON)) {
+      value = this.expression();
+    }
+
+    this.consume(TokenType.SEMICOLON, "Expect ';' after return value.");
+    return new Stmts.Return(keyword, value);
   }
 
   forStatement(): Stmt {
@@ -132,7 +178,6 @@ export class Parser {
         staments.push(declaration);
       }
     }
-
     this.consume(TokenType.RIGHT_BRACE, "Expect '}' after block.");
     return staments;
   }
@@ -278,10 +323,42 @@ export class Parser {
       return new Unary(operator, right);
     }
 
-    return this.primary();
+    return this.call();
   }
 
-  primary() {
+  call(): Expr {
+    let expr = this.primary();
+    while (true) {
+      if (this.match(TokenType.LEFT_PAREN)) {
+        expr = this.finishCall(expr);
+      } else {
+        break;
+      }
+    }
+
+    return expr;
+  }
+
+  finishCall(callee: Expr): Expr {
+    const args = [];
+    if (!this.check(TokenType.RIGHT_PAREN)) {
+      do {
+        if (args.length >= 255) {
+          this.error(this.peek(), "Cannot have more than 255 arguments.");
+        }
+        args.push(this.expression());
+      } while (this.match(TokenType.COMMA));
+    }
+
+    const paren = this.consume(
+      TokenType.RIGHT_PAREN,
+      "Expect ')' after arguments.",
+    );
+
+    return new Call(callee, paren, args);
+  }
+
+  primary(): Expr {
     if (this.match(TokenType.TRUE)) return new Literal(true);
     if (this.match(TokenType.FALSE)) return new Literal(false);
     if (this.match(TokenType.NIL)) return new Literal(null);

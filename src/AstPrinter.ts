@@ -1,6 +1,7 @@
 import {
   Assign,
   Binary,
+  Call,
   Expr,
   Grouping,
   Literal,
@@ -13,8 +14,10 @@ import {
 import {
   Block,
   Expression,
+  Function,
   If,
   Print,
+  Return,
   Stmt,
   Var,
   type Visitor as StatementVisitor,
@@ -23,6 +26,15 @@ import {
 
 export class AstPrinter
   implements ExpressionVisitor<string>, StatementVisitor<string> {
+  visitReturnStmt(stmt: Return): string {
+    return stmt.accept(this);
+  }
+  visitFunctionStmt(stmt: Function): string {
+    return stmt.accept(this);
+  }
+  visitCallExpr(expr: Call): string {
+    return expr.accept(this);
+  }
   visitIfStmt(stmt: If): string {
     return stmt.accept(this);
   }

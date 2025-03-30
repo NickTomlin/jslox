@@ -2,6 +2,7 @@
 
 import { Interpreter } from "./Interpreter.ts";
 import { Parser } from "./Parser.ts";
+import { Resolver } from "./Resolver.ts";
 import { Scanner } from "./Scanner.ts";
 
 export function compile(source: string) {
@@ -25,7 +26,17 @@ export class Runner {
     if (!expr) {
       return;
     }
-    return this.interpreter.interpret(expr);
+
+    const resolver = new Resolver(this.interpreter);
+    resolver.resolve(expr);
+    if (resolver.hasErrors()) {
+      for (const error of resolver.getErrors()) {
+        console.error(error.message);
+      }
+      return;
+    }
+
+    this.interpreter.interpret(expr);
   }
 }
 
@@ -49,11 +60,10 @@ export async function runPrompt() {
     }
 
     try {
-      const result = runner.run(input);
-      console.log(result);
+      runner.run(input);
     } catch (error: unknown) {
       if (error instanceof Error) {
-        console.error("Error:", error.message);
+        // console.error("Error:", error.message);
       }
     }
   }

@@ -19,6 +19,16 @@ export class Binary implements Expr {
     return visitor.visitBinaryExpr(this);
   }
 }
+export class Call implements Expr {
+  constructor(
+    public readonly callee: Expr,
+    public readonly paren: Token,
+    public readonly args: Expr[],
+  ) {}
+  accept<R>(visitor: Visitor<R>): R {
+    return visitor.visitCallExpr(this);
+  }
+}
 export class Grouping implements Expr {
   constructor(public readonly expression: Expr) {}
   accept<R>(visitor: Visitor<R>): R {
@@ -57,6 +67,7 @@ export class Variable implements Expr {
 export interface Visitor<R> {
   visitAssignExpr(expr: Assign): R;
   visitBinaryExpr(expr: Binary): R;
+  visitCallExpr(expr: Call): R;
   visitGroupingExpr(expr: Grouping): R;
   visitLiteralExpr(expr: Literal): R;
   visitLogicalExpr(expr: Logical): R;

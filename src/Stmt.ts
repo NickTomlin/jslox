@@ -26,10 +26,29 @@ export class Expression implements Stmt {
     return visitor.visitExpressionStmt(this);
   }
 }
+export class Function implements Stmt {
+  constructor(
+    public readonly name: Token,
+    public readonly params: Token[],
+    public readonly body: Stmt[],
+  ) {}
+  accept<R>(visitor: Visitor<R>): R {
+    return visitor.visitFunctionStmt(this);
+  }
+}
 export class Print implements Stmt {
   constructor(public readonly expression: Expr) {}
   accept<R>(visitor: Visitor<R>): R {
     return visitor.visitPrintStmt(this);
+  }
+}
+export class Return implements Stmt {
+  constructor(
+    public readonly keyword: Token,
+    public readonly value: Expr | null,
+  ) {}
+  accept<R>(visitor: Visitor<R>): R {
+    return visitor.visitReturnStmt(this);
   }
 }
 export class Var implements Stmt {
@@ -49,7 +68,9 @@ export interface Visitor<R> {
   visitBlockStmt(stmt: Block): R;
   visitIfStmt(stmt: If): R;
   visitExpressionStmt(stmt: Expression): R;
+  visitFunctionStmt(stmt: Function): R;
   visitPrintStmt(stmt: Print): R;
+  visitReturnStmt(stmt: Return): R;
   visitVarStmt(stmt: Var): R;
   visitWhileStmt(stmt: While): R;
 }

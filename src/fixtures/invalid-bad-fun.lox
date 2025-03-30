@@ -1,0 +1,7 @@
+fun bad() {
+  var a = "first";
+  var a = "second";
+}
+
+// expected stderr:
+// Variable with this name already declared in this scope: a

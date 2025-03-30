@@ -3,6 +3,7 @@ import { LoxRuntimeError, reportRuntimeError } from "./Error.ts";
 import {
   Assign,
   Binary,
+  Call,
   Expr,
   Grouping,
   Literal,
@@ -11,11 +12,16 @@ import {
   Variable,
   type Visitor as ExpressionVisitor,
 } from "./Expr.ts";
+import { LoxCallable } from "./LoxCallable.ts";
+import { LoxFunction } from "./LoxFunction.ts";
+import { ReturnException } from "./ReturnException.ts";
 import {
   Block,
   Expression,
+  Function,
   If,
   Print,
+  Return,
   Stmt,
   Var,
   type Visitor as StatementVisitor,
@@ -30,6 +36,54 @@ import { TokenType } from "./TokenType.ts";
 
 export class Interpreter
   implements ExpressionVisitor<unknown>, StatementVisitor<unknown> {
+  locals = new Map<Expr, number>();
+  globals = new Environment();
+  private environment = this.globals;
+
+  resolve(expr: Expr, depth: number) {
+    this.locals.set(expr, depth);
+  }
+
+  constructor() {
+    this.globals.define(
+      "clock",
+      {
+        arity: () => 0,
+        call: () => Date.now() / 1000,
+      } satisfies LoxCallable,
+    );
+  }
+
+  visitReturnStmt(stmt: Return): unknown {
+    const value = stmt.value === null ? null : this.evaluate(stmt.value);
+    throw new ReturnException(value);
+  }
+
+  visitFunctionStmt(stmt: Function) {
+    const fun = new LoxFunction(stmt, this.environment);
+    this.environment.define(stmt.name.lexeme, fun);
+    return null;
+  }
+
+  visitCallExpr(expr: Call): unknown {
+    const callee = this.evaluate(expr.callee);
+    const args = expr.args.map((arg) => this.evaluate(arg));
+    if (!LoxCallable.isCallable(callee)) {
+      throw new LoxRuntimeError(
+        expr.paren,
+        "Can only call functions and classes",
+      );
+    }
+    const fun = callee;
+    if (args.length !== fun.arity()) {
+      throw new LoxRuntimeError(
+        expr.paren,
+        `Expected ${fun.arity()} arguments but got ${args.length}`,
+      );
+    }
+
+    return fun.call(this, args);
+  }
   visitWhileStmt(stmt: While) {
     while (this.isTruthy(this.evaluate(stmt.condition))) {
       this.execute(stmt.body);
@@ -48,7 +102,6 @@ export class Interpreter
   }
   visitIfStmt(stmt: If): unknown {
     if (this.isTruthy(this.evaluate(stmt.condition))) {
-      console.log(stmt.condition, stmt.condition.accept(this));
       return this.execute(stmt.thenBranch);
     } else if (stmt.elseBranch !== null) {
       return this.execute(stmt.elseBranch);
@@ -56,8 +109,6 @@ export class Interpreter
 
     return null;
   }
-
-  private environment = new Environment();
 
   public interpret(statements: Stmt[]): unknown[] {
     const results: unknown[] = [];
@@ -88,7 +139,13 @@ export class Interpreter
 
   visitAssignExpr(expr: Assign): unknown {
     const value = this.evaluate(expr.value);
-    return this.environment.assign(expr.name, value);
+
+    const distance = this.locals.get(expr);
+    if (distance !== undefined) {
+      return this.environment.assignAt(distance, expr.name, value);
+    } else {
+      return this.globals.assign(expr.name, value);
+    }
   }
 
   execute(statement: Stmt) {
@@ -125,6 +182,15 @@ export class Interpreter
 
     this.environment.define(stmt.name.lexeme, value);
     return value;
+  }
+
+  lookupVariable(name: Token, expr: Expr) {
+    const distance = this.locals.get(expr);
+    if (distance !== undefined) {
+      return this.environment.getAt(distance, name);
+    } else {
+      return this.globals.get(name);
+    }
   }
 
   visitVariableExpr(expr: Variable): unknown {
