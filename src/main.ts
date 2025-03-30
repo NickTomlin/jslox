@@ -2,6 +2,7 @@
 
 import { Interpreter } from "./Interpreter.ts";
 import { Parser } from "./Parser.ts";
+import { Resolver } from "./Resolver.ts";
 import { Scanner } from "./Scanner.ts";
 
 export function compile(source: string) {
@@ -25,6 +26,16 @@ export class Runner {
     if (!expr) {
       return;
     }
+
+    const resolver = new Resolver(this.interpreter);
+    resolver.resolve(expr);
+    if (resolver.hasErrors()) {
+      for (const error of resolver.getErrors()) {
+        console.error(error.message);
+      }
+      return;
+    }
+
     this.interpreter.interpret(expr);
   }
 }
@@ -41,7 +52,7 @@ export async function runPrompt() {
   while (true) {
     await Deno.stdout.write(encoder.encode("> "));
     const buffer = new Uint8Array(1024);
-    const n = <number> await Deno.stdin.read(buffer);
+    const n = <number>await Deno.stdin.read(buffer);
     const input = decoder.decode(buffer.subarray(0, n)).trim();
 
     if (input.toLowerCase() === "exit") {

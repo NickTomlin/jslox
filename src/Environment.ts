@@ -46,6 +46,29 @@ export class Environment {
     throw new LoxRuntimeError(name, `Undefined variable "${name.lexeme}"`);
   }
 
+  ancestor(distance: number): Environment | null {
+    // deno-lint-ignore no-this-alias
+    let env: Environment | null = this;
+    for (let i = 0; i < distance; i++) {
+      if (env === null) {
+        throw new Error("No enclosing environment found.");
+      }
+      env = env.enclosing;
+    }
+
+    return env;
+  }
+
+  getAt(distance: number, name: Token): unknown {
+    // TODO: should we expose values here?
+    return this.ancestor(distance)?.get(name);
+  }
+
+  assignAt(distance: number, name: Token, value: unknown): void {
+    this.ancestor(distance)?.assign(name, value);
+  }
+
+
   // for debugging mainly...
   toString() {
     return this.values.entries();

@@ -36,8 +36,13 @@ import { TokenType } from "./TokenType.ts";
 
 export class Interpreter
   implements ExpressionVisitor<unknown>, StatementVisitor<unknown> {
+  locals = new Map<Expr, number>();
   globals = new Environment();
   private environment = this.globals;
+
+  resolve(expr: Expr, depth: number) {
+    this.locals.set(expr, depth);
+  }
 
   constructor() {
     this.globals.define(
@@ -134,7 +139,13 @@ export class Interpreter
 
   visitAssignExpr(expr: Assign): unknown {
     const value = this.evaluate(expr.value);
-    return this.environment.assign(expr.name, value);
+
+    const distance = this.locals.get(expr);
+    if (distance !== undefined) {
+      return this.environment.assignAt(distance, expr.name, value);
+    } else {
+      return this.globals.assign(expr.name, value);
+    }
   }
 
   execute(statement: Stmt) {
@@ -171,6 +182,15 @@ export class Interpreter
 
     this.environment.define(stmt.name.lexeme, value);
     return value;
+  }
+
+  lookupVariable(name: Token, expr: Expr) {
+    const distance = this.locals.get(expr);
+    if (distance !== undefined) {
+      return this.environment.getAt(distance, name);
+    } else {
+      return this.globals.get(name);
+    }
   }
 
   visitVariableExpr(expr: Variable): unknown {
