@@ -1,3 +1,4 @@
+import { CHAR_HYPHEN_MINUS } from "https://deno.land/std@0.224.0/path/_common/constants.ts";
 import { Assign, Binary, Call, Expr, Visitor as ExpressionVisitor, Grouping, Literal, Logical, Unary, Variable } from './Expr.ts';
 import { Interpreter } from "./Interpreter.ts";
 import { Stmt, Visitor as StatementVisitor, Block, Expression, Function, If, Print, Return, Var, While } from './Stmt.ts';
@@ -173,7 +174,7 @@ export class Resolver implements ExpressionVisitor<void>, StatementVisitor<void>
 
     resolveLocal(expr: Variable, name: Token) {
         const located = this.scopes.findIndex((scope) => scope.has(name.lexeme))
-        if (located) {
+        if (located !== -1) {
             this.interpreter.resolve(expr, this.scopes.length - located - 1);
         }
     }
