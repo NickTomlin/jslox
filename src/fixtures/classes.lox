@@ -1,0 +1,16 @@
+class Breakfast {
+  cook() {
+    print "Eggs a-fryin'!";
+  }
+
+  serve(who) {
+    print "Enjoy your breakfast, " + who + ".";
+  }
+}
+
+var breakfast = Breakfast();
+breakfast.cook();
+breakfast.serve("world");
+// expected stdout:
+// Eggs a-fryin'!
+// Enjoy your breakfast, world.
