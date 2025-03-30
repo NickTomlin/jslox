@@ -122,7 +122,11 @@ export class Resolver implements ExpressionVisitor<void>, StatementVisitor<void>
 
     declare(name: Token) {
         if (this.scopes.length === 0) return;
-        this.peekScope().set(name.lexeme, false);
+        const scope = this.peekScope()
+        if (scope.has(name.lexeme)) {
+            this.errors.push(new Error(`Variable with this name already declared in this scope: ${name.lexeme}`));
+        }
+        scope.set(name.lexeme, false);
     }
 
     visitWhileStmt(stmt: While): void {
