@@ -39,12 +39,6 @@ export class Resolver implements ExpressionVisitor<void>, StatementVisitor<void>
         }
     }
 
-    private resolveExpressions(exprs: Array<Expr>): void {
-        for (const expr of exprs) {
-            this.resolveExpr(expr);
-        }
-    }
-
     private resolveStmt(stmt: Stmt): void {
         stmt.accept(this);
     }
@@ -54,7 +48,9 @@ export class Resolver implements ExpressionVisitor<void>, StatementVisitor<void>
     }
 
     visitBlockStmt(stmt: Block): void {
-
+        this.beginScope();
+        this.resolveStatements(stmt.statements);
+        this.endScope();
     }
     /**
      * Unlike the interpreter, we resolve

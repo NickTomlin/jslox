@@ -1,0 +1,12 @@
+var i = "hello";
+var a = 1;
+var b = 1 + a;
+
+print i;
+print a;
+print b;
+
+// expected stdout:
+// hello
+// 1
+// 2
