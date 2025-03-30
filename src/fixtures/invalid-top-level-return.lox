@@ -1,0 +1,3 @@
+return "at top level";
+// expected stderr:
+// Cannot return from top-level code.

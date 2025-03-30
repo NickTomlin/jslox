@@ -68,7 +68,6 @@ export class Environment {
     this.ancestor(distance)?.assign(name, value);
   }
 
-
   // for debugging mainly...
   toString() {
     return this.values.entries();

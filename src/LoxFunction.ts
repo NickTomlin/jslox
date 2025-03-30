@@ -5,7 +5,10 @@ import { ReturnException } from "./ReturnException.ts";
 import { Function } from "./Stmt.ts";
 
 export class LoxFunction extends LoxCallable {
-  constructor(private readonly declaration: Function, private readonly closure: Environment) {
+  constructor(
+    private readonly declaration: Function,
+    private readonly closure: Environment,
+  ) {
     super();
   }
 
