@@ -1,13 +1,16 @@
 # jslox
 
-This is a Deno implemention the toy lox language from
+<img src="/assets/readme-logo.png" width="30%" title="JS Lox logo"/>
+
+This is a toy JS (Deno) implemention the lox language from
 [crafting interpreters](https://craftinginterpreters.com).
 
 ## Running
 
 1. [Install deno](https://docs.deno.com/runtime/fundamentals/installation/)
    - Tested with Deno 2+
-2. Run `lox`
+2. Clone this repo
+3. Run `lox`
    - Repl: `deno run lox`
    - File: `deno run lox <file>` (e.g. `deno run lox src/fixtures/logic.lox`)
 
