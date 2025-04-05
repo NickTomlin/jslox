@@ -13,6 +13,7 @@ import {
   type Visitor as ExpressionVisitor,
 } from "./Expr.ts";
 import { LoxCallable } from "./LoxCallable.ts";
+import { LoxClass } from "./LoxClass.ts";
 import { LoxFunction } from "./LoxFunction.ts";
 import { ReturnException } from "./ReturnException.ts";
 import {
@@ -26,6 +27,7 @@ import {
   Var,
   type Visitor as StatementVisitor,
   While,
+  Class,
 } from "./Stmt.ts";
 import { Token } from "./Token.ts";
 import { TokenType } from "./TokenType.ts";
@@ -52,6 +54,12 @@ export class Interpreter
         call: () => Date.now() / 1000,
       } satisfies LoxCallable,
     );
+  }
+
+  visitClassStmt(stmt: Class) {
+    this.environment.define(stmt.name.lexeme, null);
+    const klass = new LoxClass(stmt.name.lexeme, stmt.methods);
+    this.environment.assign(stmt.name, klass);
   }
 
   visitReturnStmt(stmt: Return): unknown {

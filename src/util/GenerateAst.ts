@@ -51,11 +51,10 @@ export abstract class ${baseName} {
 
   const visitors = `
     export interface Visitor<R> {
-        ${
-    Object.keys(types).map((type) => {
-      return `visit${type}${baseName}(${baseName.toLowerCase()}: ${type}): R;`;
-    }).join("\n")
-  }
+        ${Object.keys(types).map((type) => {
+    return `visit${type}${baseName}(${baseName.toLowerCase()}: ${type}): R;`;
+  }).join("\n")
+    }
     }
     `;
 
@@ -89,6 +88,7 @@ export async function generate(args: string[]) {
   */
   await defineAst(outputDir, "Stmt", {
     Block: "statements: Stmt[]",
+    Class: "name: Token, methods: Function[]",
     If: "condition: Expr, thenBranch: Stmt, elseBranch: Stmt | null",
     Expression: "expression: Expr",
     Function: "name: Token, params: Token[], body: Stmt[]",

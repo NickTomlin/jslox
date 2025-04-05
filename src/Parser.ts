@@ -22,7 +22,7 @@ export class ParseError extends Error {
 }
 
 export class Parser {
-  constructor(protected tokens: Token[], private current = 0) {}
+  constructor(protected tokens: Token[], private current = 0) { }
 
   public parse() {
     const statements: Stmt[] = [];
@@ -38,6 +38,9 @@ export class Parser {
 
   declaration() {
     try {
+      if (this.match(TokenType.CLASS)) {
+        return this.classDeclaration();
+      }
       if (this.match(TokenType.FUN)) {
         return this.function("function");
       }
@@ -50,6 +53,21 @@ export class Parser {
       this.synchronize();
       return null;
     }
+  }
+
+  classDeclaration() {
+    const name = this.consume(TokenType.IDENTIFIER, "Expect class name.");
+    this.consume(TokenType.LEFT_BRACE, "Expect '{' before class body.");
+
+    const methods: Stmts.Function[] = [];
+    while (!this.check(TokenType.RIGHT_BRACE) && !this.isAtEnd()) {
+      const method = this.function("method");
+      if (method) {
+        methods.push(method);
+      }
+    }
+    this.consume(TokenType.RIGHT_BRACE, "Expect '}' after class body.");
+    return new Stmts.Class(name, methods);
   }
 
   function(kind: string) {

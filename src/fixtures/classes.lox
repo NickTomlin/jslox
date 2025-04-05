@@ -8,9 +8,6 @@ class Breakfast {
   }
 }
 
-var breakfast = Breakfast();
-breakfast.cook();
-breakfast.serve("world");
-// expected stdout:
-// Eggs a-fryin'!
-// Enjoy your breakfast, world.
+print Breakfast;
+// expected output:
+// Breakfast

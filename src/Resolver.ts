@@ -22,6 +22,7 @@ import {
   Var,
   Visitor as StatementVisitor,
   While,
+  Class,
 } from "./Stmt.ts";
 import { Token } from "./Token.ts";
 
@@ -33,7 +34,11 @@ export class Resolver
   private errors = new Array<Error>();
   private scopes: Array<Map<string, boolean>> = [];
   private currentFunction: FunctionType = "NONE";
-  constructor(private readonly interpreter: Interpreter) {}
+  constructor(private readonly interpreter: Interpreter) { }
+  visitClassStmt(stmt: Class): void {
+    this.declare(stmt.name);
+    this.define(stmt.name);
+  }
 
   resolve(statements: Array<Stmt>): void {
     for (const statement of statements) {

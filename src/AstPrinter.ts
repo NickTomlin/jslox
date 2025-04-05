@@ -22,10 +22,14 @@ import {
   Var,
   type Visitor as StatementVisitor,
   While,
+  Class,
 } from "./Stmt.ts";
 
 export class AstPrinter
   implements ExpressionVisitor<string>, StatementVisitor<string> {
+  visitClassStmt(stmt: Class): string {
+    return stmt.accept(this);
+  }
   visitReturnStmt(stmt: Return): string {
     return stmt.accept(this);
   }
