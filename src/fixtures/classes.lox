@@ -9,5 +9,5 @@ class Breakfast {
 }
 
 print Breakfast;
-// expected output:
-// Breakfast
+// expected stdout:
+// <class Breakfast>

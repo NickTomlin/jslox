@@ -178,7 +178,11 @@ export class Interpreter
 
   visitPrintStmt(stmt: Print) {
     const value = this.evaluate(stmt.expression);
-    console.log(value);
+    if (value instanceof LoxCallable) {
+      console.log(value.toString());
+    } else {
+      console.log(value);
+    }
     return value;
   }
 
