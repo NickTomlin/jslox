@@ -3,9 +3,11 @@ import {
   Binary,
   Call,
   Expr,
+  Get,
   Grouping,
   Literal,
   Logical,
+  Set,
   Unary,
   Variable,
   type Visitor as ExpressionVisitor,
@@ -13,6 +15,7 @@ import {
 
 import {
   Block,
+  Class,
   Expression,
   Function,
   If,
@@ -22,11 +25,16 @@ import {
   Var,
   type Visitor as StatementVisitor,
   While,
-  Class,
 } from "./Stmt.ts";
 
 export class AstPrinter
   implements ExpressionVisitor<string>, StatementVisitor<string> {
+  visitGetExpr(expr: Get): string {
+    return this.parenthesize("get", expr.object);
+  }
+  visitSetExpr(expr: Set): string {
+    return this.parenthesize("set", expr.object);
+  }
   visitClassStmt(stmt: Class): string {
     return stmt.accept(this);
   }

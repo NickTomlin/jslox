@@ -4,9 +4,11 @@ import {
   Binary,
   Call,
   Expr,
+  Get,
   Grouping,
   Literal,
   Logical,
+  Set,
   Unary,
   Variable,
 } from "./Expr.ts";
@@ -22,7 +24,7 @@ export class ParseError extends Error {
 }
 
 export class Parser {
-  constructor(protected tokens: Token[], private current = 0) { }
+  constructor(protected tokens: Token[], private current = 0) {}
 
   public parse() {
     const statements: Stmt[] = [];
@@ -272,6 +274,8 @@ export class Parser {
       if (expr instanceof Variable) {
         const name = expr.name;
         return new Assign(name, value);
+      } else if (expr instanceof Get) {
+        return new Set(expr.object, expr.name, value);
       }
 
       this.error(equals, "Invalid assignment target.");
@@ -349,6 +353,12 @@ export class Parser {
     while (true) {
       if (this.match(TokenType.LEFT_PAREN)) {
         expr = this.finishCall(expr);
+      } else if (this.match(TokenType.DOT)) {
+        const name = this.consume(
+          TokenType.IDENTIFIER,
+          "Expect property name after '.'.",
+        );
+        expr = new Get(expr, name);
       } else {
         break;
       }

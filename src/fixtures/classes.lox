@@ -9,5 +9,8 @@ class Breakfast {
 }
 
 print Breakfast;
+var myBreakfast = Breakfast();
+myBreakfast.cook();
 // expected stdout:
 // <class Breakfast>
+// Eggs a-fryin'!

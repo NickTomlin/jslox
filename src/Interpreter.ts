@@ -5,9 +5,11 @@ import {
   Binary,
   Call,
   Expr,
+  Get,
   Grouping,
   Literal,
   Logical,
+  Set,
   Unary,
   Variable,
   type Visitor as ExpressionVisitor,
@@ -15,9 +17,11 @@ import {
 import { LoxCallable } from "./LoxCallable.ts";
 import { LoxClass } from "./LoxClass.ts";
 import { LoxFunction } from "./LoxFunction.ts";
+import { LoxInstance } from "./LoxInstance.ts";
 import { ReturnException } from "./ReturnException.ts";
 import {
   Block,
+  Class,
   Expression,
   Function,
   If,
@@ -27,7 +31,6 @@ import {
   Var,
   type Visitor as StatementVisitor,
   While,
-  Class,
 } from "./Stmt.ts";
 import { Token } from "./Token.ts";
 import { TokenType } from "./TokenType.ts";
@@ -58,7 +61,14 @@ export class Interpreter
 
   visitClassStmt(stmt: Class) {
     this.environment.define(stmt.name.lexeme, null);
-    const klass = new LoxClass(stmt.name.lexeme, stmt.methods);
+
+    const methods = new Map<string, LoxFunction>();
+    for (const method of stmt.methods) {
+      const fun = new LoxFunction(method, this.environment);
+      methods.set(method.name.lexeme, fun);
+    }
+
+    const klass = new LoxClass(stmt.name.lexeme, methods);
     this.environment.assign(stmt.name, klass);
   }
 
@@ -92,6 +102,34 @@ export class Interpreter
 
     return fun.call(this, args);
   }
+
+  visitGetExpr(expr: Get): unknown {
+    const object = this.evaluate(expr.object);
+    if (object instanceof LoxInstance) {
+      return object.get(expr.name);
+    }
+
+    throw new LoxRuntimeError(
+      expr.name,
+      "Only instances have properties",
+    );
+  }
+
+  visitSetExpr(expr: Set): unknown {
+    const object = this.evaluate(expr.object);
+
+    if (!(object instanceof LoxInstance)) {
+      throw new LoxRuntimeError(
+        expr.name,
+        "Only instances have fields",
+      );
+    }
+
+    const value = this.evaluate(expr.value);
+    object.set(expr.name, value);
+    return value;
+  }
+
   visitWhileStmt(stmt: While) {
     while (this.isTruthy(this.evaluate(stmt.condition))) {
       this.execute(stmt.body);
@@ -178,6 +216,10 @@ export class Interpreter
 
   visitPrintStmt(stmt: Print) {
     const value = this.evaluate(stmt.expression);
+    // console.log gives us a lot when
+    // printing most objects
+    // but for loxCallable and friends
+    // we want to honor the toString method
     if (value instanceof LoxCallable) {
       console.log(value.toString());
     } else {

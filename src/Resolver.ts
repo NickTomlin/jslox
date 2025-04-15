@@ -3,9 +3,11 @@ import {
   Binary,
   Call,
   Expr,
+  Get,
   Grouping,
   Literal,
   Logical,
+  Set,
   Unary,
   Variable,
   Visitor as ExpressionVisitor,
@@ -13,6 +15,7 @@ import {
 import { Interpreter } from "./Interpreter.ts";
 import {
   Block,
+  Class,
   Expression,
   Function,
   If,
@@ -22,7 +25,6 @@ import {
   Var,
   Visitor as StatementVisitor,
   While,
-  Class,
 } from "./Stmt.ts";
 import { Token } from "./Token.ts";
 
@@ -34,11 +36,7 @@ export class Resolver
   private errors = new Array<Error>();
   private scopes: Array<Map<string, boolean>> = [];
   private currentFunction: FunctionType = "NONE";
-  constructor(private readonly interpreter: Interpreter) { }
-  visitClassStmt(stmt: Class): void {
-    this.declare(stmt.name);
-    this.define(stmt.name);
-  }
+  constructor(private readonly interpreter: Interpreter) {}
 
   resolve(statements: Array<Stmt>): void {
     for (const statement of statements) {
@@ -73,6 +71,20 @@ export class Resolver
 
   private resolveExpr(expr: Expr): void {
     expr.accept(this);
+  }
+
+  visitGetExpr(expr: Get): void {
+    this.resolveExpr(expr.object);
+  }
+
+  visitSetExpr(expr: Set): void {
+    this.resolveExpr(expr.value);
+    this.resolveExpr(expr.object);
+  }
+
+  visitClassStmt(stmt: Class): void {
+    this.declare(stmt.name);
+    this.define(stmt.name);
   }
 
   visitBlockStmt(stmt: Block): void {

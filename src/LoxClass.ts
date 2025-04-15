@@ -1,12 +1,12 @@
 import { Interpreter } from "./Interpreter.ts";
 import { LoxCallable } from "./LoxCallable.ts";
+import { LoxFunction } from "./LoxFunction.ts";
 import { LoxInstance } from "./LoxInstance.ts";
-import { Function } from "./Stmt.ts";
 
 export class LoxClass extends LoxCallable {
   constructor(
     private readonly name: string,
-    private readonly methods: Function[],
+    private readonly methods: Map<string, LoxFunction>,
   ) {
     super();
   }
@@ -14,6 +14,10 @@ export class LoxClass extends LoxCallable {
   override call(_interpreter: Interpreter, _args: unknown[]) {
     const instance = new LoxInstance(this);
     return instance;
+  }
+
+  findMethod(name: string): LoxFunction | undefined {
+    return this.methods.get(name);
   }
 
   override arity(): number {
