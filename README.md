@@ -1,5 +1,3 @@
-# jslox
-
 <img src="/assets/readme-logo.png" width="30%" title="JS Lox logo"/>
 
 This is a toy JS (Deno) implemention the lox language from
