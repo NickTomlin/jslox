@@ -3,7 +3,7 @@ import * as Stmt from "./Stmt.ts";
 import { Interpreter } from "./Interpreter.ts";
 import { Token } from "./Token.ts";
 
-const functionTypes = ["NONE", "FUNCTION", "METHOD"] as const;
+const functionTypes = ["NONE", "FUNCTION", "METHOD", "INITIALIZER"] as const;
 type FunctionType = (typeof functionTypes)[number];
 
 const classType = ["NONE", "CLASS"] as const;
@@ -77,7 +77,10 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
     this.peekScope().set("this", true);
 
     for (const method of stmt.methods) {
-      const declaration = "METHOD";
+      let declaration: FunctionType = "METHOD";
+      if (method.name.lexeme === "init") {
+        declaration = "INITIALIZER";
+      }
       this.resolveFunction(method, declaration);
     }
 
@@ -140,6 +143,11 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
     }
 
     if (stmt.value) {
+      if (this.currentFunction === "INITIALIZER") {
+        this.errors.push(
+          new Error("Cannot return a value from an initializer.")
+        );
+      }
       this.resolveExpr(stmt.value);
     }
   }

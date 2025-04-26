@@ -34,7 +34,7 @@ export class Environment {
       if (this.values.get(name.lexeme) === null) {
         throw new LoxRuntimeError(
           name,
-          `Attempted to access "${name.lexeme}" before it was initialized.`,
+          `Attempted to access "${name.lexeme}" before it was initialized.`
         );
       }
       return this.values.get(name.lexeme);
@@ -59,9 +59,9 @@ export class Environment {
     return env;
   }
 
-  getAt(distance: number, name: Token): unknown {
+  getAt(distance: number, name: string): unknown {
     // TODO: should we expose values here?
-    return this.ancestor(distance)?.get(name);
+    return this.ancestor(distance)?.values.get(name);
   }
 
   assignAt(distance: number, name: Token, value: unknown): void {

@@ -1,0 +1,9 @@
+class WillBreak {
+  init() {
+    return "foo";
+  }
+}
+
+var foo = WillBreak();
+// expected stderr:
+// Cannot return a value from an initializer.

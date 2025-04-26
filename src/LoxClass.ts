@@ -5,14 +5,20 @@ import { LoxInstance } from "./LoxInstance.ts";
 
 export class LoxClass extends LoxCallable {
   constructor(
-    private readonly name: string,
-    private readonly methods: Map<string, LoxFunction>,
+    readonly name: string,
+    private readonly methods: Map<string, LoxFunction>
   ) {
     super();
   }
 
   override call(_interpreter: Interpreter, _args: unknown[]) {
     const instance = new LoxInstance(this);
+
+    const initializer = this.findMethod("init");
+    if (initializer) {
+      initializer.bind(instance).call(_interpreter, _args);
+    }
+
     return instance;
   }
 
@@ -21,7 +27,12 @@ export class LoxClass extends LoxCallable {
   }
 
   override arity(): number {
-    return 0;
+    const initializer = this.findMethod("init");
+    if (!initializer) {
+      return 0;
+    }
+
+    return initializer.arity();
   }
 
   override toString(): string {

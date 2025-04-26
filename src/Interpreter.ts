@@ -41,7 +41,8 @@ import { TokenType } from "./TokenType.ts";
 // any statement or expression
 
 export class Interpreter
-  implements ExpressionVisitor<unknown>, StatementVisitor<unknown> {
+  implements ExpressionVisitor<unknown>, StatementVisitor<unknown>
+{
   locals = new Map<Expr, number>();
   globals = new Environment();
   private environment = this.globals;
@@ -51,13 +52,10 @@ export class Interpreter
   }
 
   constructor() {
-    this.globals.define(
-      "clock",
-      {
-        arity: () => 0,
-        call: () => Date.now() / 1000,
-      } satisfies LoxCallable,
-    );
+    this.globals.define("clock", {
+      arity: () => 0,
+      call: () => Date.now() / 1000,
+    } satisfies LoxCallable);
   }
 
   visitThisExpr(expr: This): unknown {
@@ -69,7 +67,11 @@ export class Interpreter
 
     const methods = new Map<string, LoxFunction>();
     for (const method of stmt.methods) {
-      const fun = new LoxFunction(method, this.environment);
+      const fun = new LoxFunction(
+        method,
+        this.environment,
+        method.name.lexeme === "init"
+      );
       methods.set(method.name.lexeme, fun);
     }
 
@@ -83,7 +85,7 @@ export class Interpreter
   }
 
   visitFunctionStmt(stmt: Function) {
-    const fun = new LoxFunction(stmt, this.environment);
+    const fun = new LoxFunction(stmt, this.environment, false);
     this.environment.define(stmt.name.lexeme, fun);
     return null;
   }
@@ -94,14 +96,14 @@ export class Interpreter
     if (!LoxCallable.isCallable(callee)) {
       throw new LoxRuntimeError(
         expr.paren,
-        "Can only call functions and classes",
+        "Can only call functions and classes"
       );
     }
     const fun = callee;
     if (args.length !== fun.arity()) {
       throw new LoxRuntimeError(
         expr.paren,
-        `Expected ${fun.arity()} arguments but got ${args.length}`,
+        `Expected ${fun.arity()} arguments but got ${args.length}`
       );
     }
 
@@ -178,7 +180,7 @@ export class Interpreter
   visitBlockStmt(stmt: Block): unknown {
     return this.executeBlock(
       stmt.statements,
-      new Environment(this.environment),
+      new Environment(this.environment)
     );
   }
 
@@ -219,7 +221,7 @@ export class Interpreter
     // printing most objects
     // but for loxCallable and friends
     // we want to honor the toString method
-    if (value instanceof LoxCallable) {
+    if (value instanceof LoxCallable || value instanceof LoxInstance) {
       console.log(value.toString());
     } else {
       console.log(value);
@@ -240,7 +242,7 @@ export class Interpreter
   lookupVariable(name: Token, expr: Expr) {
     const distance = this.locals.get(expr);
     if (distance !== undefined) {
-      return this.environment.getAt(distance, name);
+      return this.environment.getAt(distance, name.lexeme);
     } else {
       return this.globals.get(name);
     }
@@ -350,7 +352,7 @@ export class Interpreter
     ) {
       throw new LoxRuntimeError(
         new Token(TokenType.PLUS, "+", null, 1),
-        "Operands must be a number or string",
+        "Operands must be a number or string"
       );
     }
 

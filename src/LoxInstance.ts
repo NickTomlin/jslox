@@ -20,7 +20,7 @@ export class LoxInstance {
     }
 
     throw new Error(
-      `Undefined property '${name.lexeme}' in instance of class '${this.klass}'.`,
+      `Undefined property '${name.lexeme}' in instance of class '${this.klass}'.`
     );
   }
 
@@ -29,6 +29,6 @@ export class LoxInstance {
   }
 
   toString(): string {
-    return `<instance ${this.klass}>`;
+    return `<instance ${this.klass.name}>`;
   }
 }
