@@ -16,8 +16,8 @@ export class LoxClass extends LoxCallable {
     return instance;
   }
 
-  findMethod(name: string): LoxFunction | undefined {
-    return this.methods.get(name);
+  findMethod(name: string): LoxFunction | null {
+    return this.methods.get(name) ?? null;
   }
 
   override arity(): number {

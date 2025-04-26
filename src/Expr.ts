@@ -67,6 +67,12 @@ export class Set implements Expr {
     return visitor.visitSetExpr(this);
   }
 }
+export class This implements Expr {
+  constructor(public readonly keyword: Token) {}
+  accept<R>(visitor: Visitor<R>): R {
+    return visitor.visitThisExpr(this);
+  }
+}
 export class Unary implements Expr {
   constructor(public readonly operator: Token, public readonly right: Expr) {}
   accept<R>(visitor: Visitor<R>): R {
@@ -89,6 +95,7 @@ export interface Visitor<R> {
   visitLiteralExpr(expr: Literal): R;
   visitLogicalExpr(expr: Logical): R;
   visitSetExpr(expr: Set): R;
+  visitThisExpr(expr: This): R;
   visitUnaryExpr(expr: Unary): R;
   visitVariableExpr(expr: Variable): R;
 }

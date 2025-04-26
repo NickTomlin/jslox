@@ -37,4 +37,10 @@ export class LoxFunction extends LoxCallable {
     }
     return null;
   }
+
+  bind(instance: unknown): LoxFunction {
+    const environment = new Environment(this.closure);
+    environment.define("this", instance);
+    return new LoxFunction(this.declaration, environment);
+  }
 }

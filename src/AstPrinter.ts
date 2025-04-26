@@ -8,6 +8,7 @@ import {
   Literal,
   Logical,
   Set,
+  This,
   Unary,
   Variable,
   type Visitor as ExpressionVisitor,
@@ -29,6 +30,9 @@ import {
 
 export class AstPrinter
   implements ExpressionVisitor<string>, StatementVisitor<string> {
+  visitThisExpr(expr: This): string {
+    return expr.accept(this);
+  }
   visitGetExpr(expr: Get): string {
     return this.parenthesize("get", expr.object);
   }
@@ -118,9 +122,7 @@ export function print(stmts: Stmt[]): string {
   const results: string[] = [];
   const printer = new AstPrinter();
   stmts.forEach((stmt) => {
-    results.push(
-      printer.print(stmt),
-    );
+    results.push(printer.print(stmt));
   });
   return results.join("");
 }

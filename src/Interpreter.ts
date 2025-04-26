@@ -10,6 +10,7 @@ import {
   Literal,
   Logical,
   Set,
+  This,
   Unary,
   Variable,
   type Visitor as ExpressionVisitor,
@@ -57,6 +58,10 @@ export class Interpreter
         call: () => Date.now() / 1000,
       } satisfies LoxCallable,
     );
+  }
+
+  visitThisExpr(expr: This): unknown {
+    return this.lookupVariable(expr.keyword, expr);
   }
 
   visitClassStmt(stmt: Class) {
@@ -109,20 +114,14 @@ export class Interpreter
       return object.get(expr.name);
     }
 
-    throw new LoxRuntimeError(
-      expr.name,
-      "Only instances have properties",
-    );
+    throw new LoxRuntimeError(expr.name, "Only instances have properties");
   }
 
   visitSetExpr(expr: Set): unknown {
     const object = this.evaluate(expr.object);
 
     if (!(object instanceof LoxInstance)) {
-      throw new LoxRuntimeError(
-        expr.name,
-        "Only instances have fields",
-      );
+      throw new LoxRuntimeError(expr.name, "Only instances have fields");
     }
 
     const value = this.evaluate(expr.value);
@@ -275,10 +274,7 @@ export class Interpreter
         this.checknumberOperands(expr.operator, left, right);
         return (left as number) - (right as number);
       case TokenType.PLUS:
-        return this.plus(
-          left,
-          right,
-        );
+        return this.plus(left, right);
       case TokenType.SLASH:
         this.checknumberOperands(expr.operator, left, right);
         return (left as number) / (right as number);
@@ -347,8 +343,10 @@ export class Interpreter
 
   plus(left: unknown, right: unknown) {
     if (
-      (typeof left !== "number" && typeof left !== "string") &&
-      (typeof right !== "number" && typeof right !== "string")
+      typeof left !== "number" &&
+      typeof left !== "string" &&
+      typeof right !== "number" &&
+      typeof right !== "string"
     ) {
       throw new LoxRuntimeError(
         new Token(TokenType.PLUS, "+", null, 1),
