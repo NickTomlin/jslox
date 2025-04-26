@@ -1,41 +1,22 @@
-import {
-  Assign,
-  Binary,
-  Call,
-  Expr,
-  Grouping,
-  Literal,
-  Logical,
-  Unary,
-  Variable,
-  Visitor as ExpressionVisitor,
-} from "./Expr.ts";
+import * as Expr from "./Expr.ts";
+import * as Stmt from "./Stmt.ts";
 import { Interpreter } from "./Interpreter.ts";
-import {
-  Block,
-  Expression,
-  Function,
-  If,
-  Print,
-  Return,
-  Stmt,
-  Var,
-  Visitor as StatementVisitor,
-  While,
-} from "./Stmt.ts";
 import { Token } from "./Token.ts";
 
-const functionTypes = ["NONE", "FUNCTION"] as const;
-type FunctionType = typeof functionTypes[number];
+const functionTypes = ["NONE", "FUNCTION", "METHOD", "INITIALIZER"] as const;
+type FunctionType = (typeof functionTypes)[number];
 
-export class Resolver
-  implements ExpressionVisitor<void>, StatementVisitor<void> {
+const classType = ["NONE", "CLASS"] as const;
+type ClassType = (typeof classType)[number];
+
+export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
   private errors = new Array<Error>();
   private scopes: Array<Map<string, boolean>> = [];
   private currentFunction: FunctionType = "NONE";
+  private currentClass: ClassType = "NONE";
   constructor(private readonly interpreter: Interpreter) {}
 
-  resolve(statements: Array<Stmt>): void {
+  resolve(statements: Array<Stmt.Stmt>): void {
     for (const statement of statements) {
       this.resolveStmt(statement);
     }
@@ -56,31 +37,64 @@ export class Resolver
     this.scopes.pop();
   }
 
-  private resolveStatements(statements: Array<Stmt>): void {
+  private resolveStatements(statements: Array<Stmt.Stmt>): void {
     for (const statement of statements) {
       this.resolveStmt(statement);
     }
   }
 
-  private resolveStmt(stmt: Stmt): void {
+  private resolveStmt(stmt: Stmt.Stmt): void {
     stmt.accept(this);
   }
 
-  private resolveExpr(expr: Expr): void {
+  private resolveExpr(expr: Expr.Expr): void {
     expr.accept(this);
   }
 
-  visitBlockStmt(stmt: Block): void {
+  visitThisExpr(expr: Expr.This): void {
+    if (this.currentClass === "NONE") {
+      this.errors.push(new Error("Cannot use 'this' outside of a class."));
+    }
+    this.resolveLocal(expr, expr.keyword);
+  }
+
+  visitGetExpr(expr: Expr.Get): void {
+    this.resolveExpr(expr.object);
+  }
+
+  visitSetExpr(expr: Expr.Set): void {
+    this.resolveExpr(expr.value);
+    this.resolveExpr(expr.object);
+  }
+
+  visitClassStmt(stmt: Stmt.Class): void {
+    const enclosingClass: ClassType = this.currentClass;
+    this.currentClass = "CLASS";
+    this.declare(stmt.name);
+    this.define(stmt.name);
+
+    this.beginScope();
+    this.peekScope().set("this", true);
+
+    for (const method of stmt.methods) {
+      let declaration: FunctionType = "METHOD";
+      if (method.name.lexeme === "init") {
+        declaration = "INITIALIZER";
+      }
+      this.resolveFunction(method, declaration);
+    }
+
+    this.endScope();
+    this.currentClass = enclosingClass;
+  }
+
+  visitBlockStmt(stmt: Stmt.Block): void {
     this.beginScope();
     this.resolveStatements(stmt.statements);
     this.endScope();
   }
-  /**
-   * Unlike the interpreter, we resolve
-   * all of the branches of the if statement.
-   * since they could all be exercised.
-   */
-  visitIfStmt(stmt: If): void {
+
+  visitIfStmt(stmt: Stmt.If): void {
     this.resolveExpr(stmt.condition);
     this.resolveStmt(stmt.thenBranch);
     if (stmt.elseBranch) {
@@ -88,18 +102,18 @@ export class Resolver
     }
   }
 
-  visitExpressionStmt(stmt: Expression): void {
+  visitExpressionStmt(stmt: Stmt.Expression): void {
     this.resolveExpr(stmt.expression);
   }
 
-  visitFunctionStmt(stmt: Function): void {
+  visitFunctionStmt(stmt: Stmt.Function): void {
     this.declare(stmt.name);
     this.define(stmt.name);
     this.resolveFunction(stmt, "FUNCTION");
     return;
   }
 
-  resolveFunction(fun: Function, type: FunctionType) {
+  resolveFunction(fun: Stmt.Function, type: FunctionType) {
     const enclosingFunction: FunctionType = this.currentFunction;
     this.currentFunction = type;
     this.beginScope();
@@ -119,21 +133,26 @@ export class Resolver
     this.peekScope().set(name.lexeme, true);
   }
 
-  visitPrintStmt(stmt: Print): void {
+  visitPrintStmt(stmt: Stmt.Print): void {
     this.resolveExpr(stmt.expression);
   }
 
-  visitReturnStmt(stmt: Return): void {
+  visitReturnStmt(stmt: Stmt.Return): void {
     if (this.currentFunction === "NONE") {
       this.errors.push(new Error("Cannot return from top-level code."));
     }
 
     if (stmt.value) {
+      if (this.currentFunction === "INITIALIZER") {
+        this.errors.push(
+          new Error("Cannot return a value from an initializer."),
+        );
+      }
       this.resolveExpr(stmt.value);
     }
   }
 
-  visitVarStmt(stmt: Var): void {
+  visitVarStmt(stmt: Stmt.Var): void {
     this.declare(stmt.name);
     if (stmt.initializer !== null) {
       this.resolveExpr(stmt.initializer);
@@ -155,46 +174,47 @@ export class Resolver
     scope.set(name.lexeme, false);
   }
 
-  visitWhileStmt(stmt: While): void {
+  visitWhileStmt(stmt: Stmt.While): void {
     this.resolveExpr(stmt.condition);
     this.resolveStmt(stmt.body);
   }
 
-  visitAssignExpr(expr: Assign): void {
+  visitAssignExpr(expr: Expr.Assign): void {
     this.resolveExpr(expr.value);
     this.resolveLocal(expr, expr.name);
     return;
   }
 
-  visitBinaryExpr(expr: Binary): void {
+  visitBinaryExpr(expr: Expr.Binary): void {
     this.resolveExpr(expr.left);
     this.resolveExpr(expr.right);
   }
-  visitCallExpr(expr: Call): void {
+
+  visitCallExpr(expr: Expr.Call): void {
     this.resolveExpr(expr.callee);
     for (const arg of expr.args) {
       this.resolveExpr(arg);
     }
   }
 
-  visitGroupingExpr(expr: Grouping): void {
+  visitGroupingExpr(expr: Expr.Grouping): void {
     this.resolveExpr(expr.expression);
   }
 
-  visitLiteralExpr(_: Literal): void {
+  visitLiteralExpr(_: Expr.Literal): void {
     return;
   }
 
-  visitLogicalExpr(expr: Logical): void {
+  visitLogicalExpr(expr: Expr.Logical): void {
     this.resolveExpr(expr.left);
     this.resolveExpr(expr.right);
   }
 
-  visitUnaryExpr(expr: Unary): void {
+  visitUnaryExpr(expr: Expr.Unary): void {
     this.resolveExpr(expr.right);
   }
 
-  visitVariableExpr(expr: Variable): void {
+  visitVariableExpr(expr: Expr.Variable): void {
     if (this.scopes.length !== 0) {
       if (this.peekScope().get(expr.name.lexeme) === false) {
         throw new Error("Cannot read local variable in its own initializer.");
@@ -204,10 +224,12 @@ export class Resolver
     return;
   }
 
-  resolveLocal(expr: Variable, name: Token) {
-    const located = this.scopes.findIndex((scope) => scope.has(name.lexeme));
-    if (located !== -1) {
-      this.interpreter.resolve(expr, this.scopes.length - located - 1);
+  resolveLocal(expr: Expr.Expr, name: Token) {
+    for (let i = this.scopes.length - 1; i >= 0; i--) {
+      if (this.scopes[i].has(name.lexeme)) {
+        this.interpreter.resolve(expr, this.scopes.length - 1 - i);
+        return;
+      }
     }
   }
 

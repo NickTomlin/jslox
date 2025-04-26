@@ -5,18 +5,24 @@ import {
   Binary,
   Call,
   Expr,
+  Get,
   Grouping,
   Literal,
   Logical,
+  Set,
+  This,
   Unary,
   Variable,
   type Visitor as ExpressionVisitor,
 } from "./Expr.ts";
 import { LoxCallable } from "./LoxCallable.ts";
+import { LoxClass } from "./LoxClass.ts";
 import { LoxFunction } from "./LoxFunction.ts";
+import { LoxInstance } from "./LoxInstance.ts";
 import { ReturnException } from "./ReturnException.ts";
 import {
   Block,
+  Class,
   Expression,
   Function,
   If,
@@ -54,13 +60,34 @@ export class Interpreter
     );
   }
 
+  visitThisExpr(expr: This): unknown {
+    return this.lookupVariable(expr.keyword, expr);
+  }
+
+  visitClassStmt(stmt: Class) {
+    this.environment.define(stmt.name.lexeme, null);
+
+    const methods = new Map<string, LoxFunction>();
+    for (const method of stmt.methods) {
+      const fun = new LoxFunction(
+        method,
+        this.environment,
+        method.name.lexeme === "init",
+      );
+      methods.set(method.name.lexeme, fun);
+    }
+
+    const klass = new LoxClass(stmt.name.lexeme, methods);
+    this.environment.assign(stmt.name, klass);
+  }
+
   visitReturnStmt(stmt: Return): unknown {
     const value = stmt.value === null ? null : this.evaluate(stmt.value);
     throw new ReturnException(value);
   }
 
   visitFunctionStmt(stmt: Function) {
-    const fun = new LoxFunction(stmt, this.environment);
+    const fun = new LoxFunction(stmt, this.environment, false);
     this.environment.define(stmt.name.lexeme, fun);
     return null;
   }
@@ -84,6 +111,28 @@ export class Interpreter
 
     return fun.call(this, args);
   }
+
+  visitGetExpr(expr: Get): unknown {
+    const object = this.evaluate(expr.object);
+    if (object instanceof LoxInstance) {
+      return object.get(expr.name);
+    }
+
+    throw new LoxRuntimeError(expr.name, "Only instances have properties");
+  }
+
+  visitSetExpr(expr: Set): unknown {
+    const object = this.evaluate(expr.object);
+
+    if (!(object instanceof LoxInstance)) {
+      throw new LoxRuntimeError(expr.name, "Only instances have fields");
+    }
+
+    const value = this.evaluate(expr.value);
+    object.set(expr.name, value);
+    return value;
+  }
+
   visitWhileStmt(stmt: While) {
     while (this.isTruthy(this.evaluate(stmt.condition))) {
       this.execute(stmt.body);
@@ -170,7 +219,15 @@ export class Interpreter
 
   visitPrintStmt(stmt: Print) {
     const value = this.evaluate(stmt.expression);
-    console.log(value);
+    // console.log gives us a lot when
+    // printing most objects
+    // but for loxCallable and friends
+    // we want to honor the toString method
+    if (value instanceof LoxCallable || value instanceof LoxInstance) {
+      console.log(value.toString());
+    } else {
+      console.log(value);
+    }
     return value;
   }
 
@@ -187,7 +244,7 @@ export class Interpreter
   lookupVariable(name: Token, expr: Expr) {
     const distance = this.locals.get(expr);
     if (distance !== undefined) {
-      return this.environment.getAt(distance, name);
+      return this.environment.getAt(distance, name.lexeme);
     } else {
       return this.globals.get(name);
     }
@@ -221,10 +278,7 @@ export class Interpreter
         this.checknumberOperands(expr.operator, left, right);
         return (left as number) - (right as number);
       case TokenType.PLUS:
-        return this.plus(
-          left,
-          right,
-        );
+        return this.plus(left, right);
       case TokenType.SLASH:
         this.checknumberOperands(expr.operator, left, right);
         return (left as number) / (right as number);
@@ -293,8 +347,10 @@ export class Interpreter
 
   plus(left: unknown, right: unknown) {
     if (
-      (typeof left !== "number" && typeof left !== "string") &&
-      (typeof right !== "number" && typeof right !== "string")
+      typeof left !== "number" &&
+      typeof left !== "string" &&
+      typeof right !== "number" &&
+      typeof right !== "string"
     ) {
       throw new LoxRuntimeError(
         new Token(TokenType.PLUS, "+", null, 1),

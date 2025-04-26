@@ -10,6 +10,15 @@ export class Block implements Stmt {
     return visitor.visitBlockStmt(this);
   }
 }
+export class Class implements Stmt {
+  constructor(
+    public readonly name: Token,
+    public readonly methods: Function[],
+  ) {}
+  accept<R>(visitor: Visitor<R>): R {
+    return visitor.visitClassStmt(this);
+  }
+}
 export class If implements Stmt {
   constructor(
     public readonly condition: Expr,
@@ -66,6 +75,7 @@ export class While implements Stmt {
 
 export interface Visitor<R> {
   visitBlockStmt(stmt: Block): R;
+  visitClassStmt(stmt: Class): R;
   visitIfStmt(stmt: If): R;
   visitExpressionStmt(stmt: Expression): R;
   visitFunctionStmt(stmt: Function): R;

@@ -1,0 +1,21 @@
+class Foo {
+  init() {
+    print this;
+  }
+}
+
+class EarlyReturn {
+  init() {
+    // this is a valid early return
+    // https://craftinginterpreters.com/classes.html#returning-from-init
+    if (true) {
+      return;
+    }
+    print "bar";
+  }
+}
+
+var foo = Foo();
+var bar = EarlyReturn();
+// expected stdout:
+// <instance Foo>

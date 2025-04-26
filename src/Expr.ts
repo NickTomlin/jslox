@@ -29,6 +29,12 @@ export class Call implements Expr {
     return visitor.visitCallExpr(this);
   }
 }
+export class Get implements Expr {
+  constructor(public readonly object: Expr, public readonly name: Token) {}
+  accept<R>(visitor: Visitor<R>): R {
+    return visitor.visitGetExpr(this);
+  }
+}
 export class Grouping implements Expr {
   constructor(public readonly expression: Expr) {}
   accept<R>(visitor: Visitor<R>): R {
@@ -51,6 +57,22 @@ export class Logical implements Expr {
     return visitor.visitLogicalExpr(this);
   }
 }
+export class Set implements Expr {
+  constructor(
+    public readonly object: Expr,
+    public readonly name: Token,
+    public readonly value: Expr,
+  ) {}
+  accept<R>(visitor: Visitor<R>): R {
+    return visitor.visitSetExpr(this);
+  }
+}
+export class This implements Expr {
+  constructor(public readonly keyword: Token) {}
+  accept<R>(visitor: Visitor<R>): R {
+    return visitor.visitThisExpr(this);
+  }
+}
 export class Unary implements Expr {
   constructor(public readonly operator: Token, public readonly right: Expr) {}
   accept<R>(visitor: Visitor<R>): R {
@@ -68,9 +90,12 @@ export interface Visitor<R> {
   visitAssignExpr(expr: Assign): R;
   visitBinaryExpr(expr: Binary): R;
   visitCallExpr(expr: Call): R;
+  visitGetExpr(expr: Get): R;
   visitGroupingExpr(expr: Grouping): R;
   visitLiteralExpr(expr: Literal): R;
   visitLogicalExpr(expr: Logical): R;
+  visitSetExpr(expr: Set): R;
+  visitThisExpr(expr: This): R;
   visitUnaryExpr(expr: Unary): R;
   visitVariableExpr(expr: Variable): R;
 }

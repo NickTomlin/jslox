@@ -8,6 +8,7 @@ export class LoxFunction extends LoxCallable {
   constructor(
     private readonly declaration: Function,
     private readonly closure: Environment,
+    private readonly isInitializer: boolean = false,
   ) {
     super();
   }
@@ -30,11 +31,25 @@ export class LoxFunction extends LoxCallable {
       interpreter.executeBlock(this.declaration.body, environment);
     } catch (err) {
       if (err instanceof ReturnException) {
+        if (this.isInitializer) {
+          return this.closure.getAt(0, "this");
+        }
         return err.val;
       } else {
         throw err;
       }
     }
-    return null;
+
+    if (this.isInitializer) {
+      return this.closure.getAt(0, "this");
+    } else {
+      return null;
+    }
+  }
+
+  bind(instance: unknown): LoxFunction {
+    const environment = new Environment(this.closure);
+    environment.define("this", instance);
+    return new LoxFunction(this.declaration, environment, this.isInitializer);
   }
 }

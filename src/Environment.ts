@@ -59,9 +59,9 @@ export class Environment {
     return env;
   }
 
-  getAt(distance: number, name: Token): unknown {
+  getAt(distance: number, name: string): unknown {
     // TODO: should we expose values here?
-    return this.ancestor(distance)?.get(name);
+    return this.ancestor(distance)?.values.get(name);
   }
 
   assignAt(distance: number, name: Token, value: unknown): void {
