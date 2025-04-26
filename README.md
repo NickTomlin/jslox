@@ -26,5 +26,6 @@ Install via the instructions then run `deno run test:golden`
 
 ## Attribution
 
-This is almost entirely based off of the amazing of Robert Nystrom in
-[Crafting Interpreters](https://craftinginterpreters.com/).
+This a TypeScript transcription of the Java code that Robert Nystrom wrote in
+[Crafting Interpreters](https://craftinginterpreters.com/). The TS is mine but
+the real thinking is all Robert's :)
