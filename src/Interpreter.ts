@@ -41,8 +41,7 @@ import { TokenType } from "./TokenType.ts";
 // any statement or expression
 
 export class Interpreter
-  implements ExpressionVisitor<unknown>, StatementVisitor<unknown>
-{
+  implements ExpressionVisitor<unknown>, StatementVisitor<unknown> {
   locals = new Map<Expr, number>();
   globals = new Environment();
   private environment = this.globals;
@@ -52,10 +51,13 @@ export class Interpreter
   }
 
   constructor() {
-    this.globals.define("clock", {
-      arity: () => 0,
-      call: () => Date.now() / 1000,
-    } satisfies LoxCallable);
+    this.globals.define(
+      "clock",
+      {
+        arity: () => 0,
+        call: () => Date.now() / 1000,
+      } satisfies LoxCallable,
+    );
   }
 
   visitThisExpr(expr: This): unknown {
@@ -70,7 +72,7 @@ export class Interpreter
       const fun = new LoxFunction(
         method,
         this.environment,
-        method.name.lexeme === "init"
+        method.name.lexeme === "init",
       );
       methods.set(method.name.lexeme, fun);
     }
@@ -96,14 +98,14 @@ export class Interpreter
     if (!LoxCallable.isCallable(callee)) {
       throw new LoxRuntimeError(
         expr.paren,
-        "Can only call functions and classes"
+        "Can only call functions and classes",
       );
     }
     const fun = callee;
     if (args.length !== fun.arity()) {
       throw new LoxRuntimeError(
         expr.paren,
-        `Expected ${fun.arity()} arguments but got ${args.length}`
+        `Expected ${fun.arity()} arguments but got ${args.length}`,
       );
     }
 
@@ -180,7 +182,7 @@ export class Interpreter
   visitBlockStmt(stmt: Block): unknown {
     return this.executeBlock(
       stmt.statements,
-      new Environment(this.environment)
+      new Environment(this.environment),
     );
   }
 
@@ -352,7 +354,7 @@ export class Interpreter
     ) {
       throw new LoxRuntimeError(
         new Token(TokenType.PLUS, "+", null, 1),
-        "Operands must be a number or string"
+        "Operands must be a number or string",
       );
     }
 

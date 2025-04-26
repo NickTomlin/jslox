@@ -145,7 +145,7 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
     if (stmt.value) {
       if (this.currentFunction === "INITIALIZER") {
         this.errors.push(
-          new Error("Cannot return a value from an initializer.")
+          new Error("Cannot return a value from an initializer."),
         );
       }
       this.resolveExpr(stmt.value);
@@ -167,8 +167,8 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
     if (scope.has(name.lexeme)) {
       this.errors.push(
         new Error(
-          `Variable with this name already declared in this scope: ${name.lexeme}`
-        )
+          `Variable with this name already declared in this scope: ${name.lexeme}`,
+        ),
       );
     }
     scope.set(name.lexeme, false);

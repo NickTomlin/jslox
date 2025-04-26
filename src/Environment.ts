@@ -34,7 +34,7 @@ export class Environment {
       if (this.values.get(name.lexeme) === null) {
         throw new LoxRuntimeError(
           name,
-          `Attempted to access "${name.lexeme}" before it was initialized.`
+          `Attempted to access "${name.lexeme}" before it was initialized.`,
         );
       }
       return this.values.get(name.lexeme);

@@ -8,7 +8,7 @@ export class LoxFunction extends LoxCallable {
   constructor(
     private readonly declaration: Function,
     private readonly closure: Environment,
-    private readonly isInitializer: boolean = false
+    private readonly isInitializer: boolean = false,
   ) {
     super();
   }
