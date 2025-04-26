@@ -6,10 +6,14 @@ import { Token } from "./Token.ts";
 const functionTypes = ["NONE", "FUNCTION", "METHOD"] as const;
 type FunctionType = (typeof functionTypes)[number];
 
+const classType = ["NONE", "CLASS"] as const;
+type ClassType = (typeof classType)[number];
+
 export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
   private errors = new Array<Error>();
   private scopes: Array<Map<string, boolean>> = [];
   private currentFunction: FunctionType = "NONE";
+  private currentClass: ClassType = "NONE";
   constructor(private readonly interpreter: Interpreter) {}
 
   resolve(statements: Array<Stmt.Stmt>): void {
@@ -48,6 +52,9 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
   }
 
   visitThisExpr(expr: Expr.This): void {
+    if (this.currentClass === "NONE") {
+      this.errors.push(new Error("Cannot use 'this' outside of a class."));
+    }
     this.resolveLocal(expr, expr.keyword);
   }
 
@@ -61,6 +68,8 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
   }
 
   visitClassStmt(stmt: Stmt.Class): void {
+    const enclosingClass: ClassType = this.currentClass;
+    this.currentClass = "CLASS";
     this.declare(stmt.name);
     this.define(stmt.name);
 
@@ -73,6 +82,7 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
     }
 
     this.endScope();
+    this.currentClass = enclosingClass;
   }
 
   visitBlockStmt(stmt: Stmt.Block): void {
@@ -149,8 +159,8 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
     if (scope.has(name.lexeme)) {
       this.errors.push(
         new Error(
-          `Variable with this name already declared in this scope: ${name.lexeme}`,
-        ),
+          `Variable with this name already declared in this scope: ${name.lexeme}`
+        )
       );
     }
     scope.set(name.lexeme, false);
