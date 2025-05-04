@@ -1,0 +1,21 @@
+class Doughut {
+  bake() {
+    return "baked " + this.flavor;
+  }
+}
+
+class BostonCream extends Doughut {
+    constructor() {
+        super();
+        this.flavor = "Boston cream";
+    }
+
+    bake() {
+      return super.bake() + " with cream";
+    }
+}
+
+var doughnut = BostonCream();
+print doughnut.bake();
+// expected stdout:
+// baked Boston cream with cream

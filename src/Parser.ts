@@ -47,6 +47,13 @@ export class Parser {
 
   classDeclaration() {
     const name = this.consume(TokenType.IDENTIFIER, "Expect class name.");
+
+    let superclass: Expr.Variable | null = null;
+    if (this.match(TokenType.LESS)) {
+      this.consume(TokenType.IDENTIFIER, "Expect superclass name.");
+      superclass = new Expr.Variable(this.previous());
+    }
+
     this.consume(TokenType.LEFT_BRACE, "Expect '{' before class body.");
 
     const methods: Stmts.Function[] = [];
@@ -57,7 +64,7 @@ export class Parser {
       }
     }
     this.consume(TokenType.RIGHT_BRACE, "Expect '}' after class body.");
-    return new Stmts.Class(name, methods);
+    return new Stmts.Class(name, superclass, methods);
   }
 
   function(kind: string) {

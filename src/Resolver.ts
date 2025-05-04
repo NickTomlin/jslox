@@ -73,6 +73,14 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
     this.declare(stmt.name);
     this.define(stmt.name);
 
+    if (stmt.superclass && stmt.name.lexeme === stmt.superclass.name.lexeme) {
+      this.errors.push(new Error("A class cannot inherit from itself."));
+    }
+
+    if (stmt.superclass) {
+      this.resolveExpr(stmt.superclass);
+    }
+
     this.beginScope();
     this.peekScope().set("this", true);
 

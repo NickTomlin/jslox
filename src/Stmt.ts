@@ -1,4 +1,4 @@
-import { Expr } from "./Expr.ts";
+import { Expr, Variable } from "./Expr.ts";
 import { Token } from "./Token.ts";
 
 export abstract class Stmt {
@@ -13,6 +13,7 @@ export class Block implements Stmt {
 export class Class implements Stmt {
   constructor(
     public readonly name: Token,
+    public readonly superclass: Variable | null,
     public readonly methods: Function[],
   ) {}
   accept<R>(visitor: Visitor<R>): R {

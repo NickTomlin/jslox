@@ -6,6 +6,7 @@ import { LoxInstance } from "./LoxInstance.ts";
 export class LoxClass extends LoxCallable {
   constructor(
     readonly name: string,
+    readonly superclass: LoxClass | null,
     private readonly methods: Map<string, LoxFunction>,
   ) {
     super();

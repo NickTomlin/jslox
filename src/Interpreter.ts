@@ -65,6 +65,17 @@ export class Interpreter
   }
 
   visitClassStmt(stmt: Class) {
+    let superclass: LoxClass | null = null;
+    if (stmt.superclass) {
+      superclass = this.evaluate(stmt.superclass) as LoxClass;
+      if (!(superclass instanceof LoxClass)) {
+        throw new LoxRuntimeError(
+          stmt.superclass.name,
+          "Superclass must be a class",
+        );
+      }
+    }
+
     this.environment.define(stmt.name.lexeme, null);
 
     const methods = new Map<string, LoxFunction>();
@@ -77,7 +88,7 @@ export class Interpreter
       methods.set(method.name.lexeme, fun);
     }
 
-    const klass = new LoxClass(stmt.name.lexeme, methods);
+    const klass = new LoxClass(stmt.name.lexeme, superclass, methods);
     this.environment.assign(stmt.name, klass);
   }
 
