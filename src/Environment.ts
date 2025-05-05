@@ -2,7 +2,7 @@ import { LoxRuntimeError } from "./Error.ts";
 import { Token } from "./Token.ts";
 
 export class Environment {
-  private enclosing: Environment | null = null;
+  readonly enclosing: Environment | null = null;
   private values = new Map();
 
   constructor(enclosing: Environment | null = null) {

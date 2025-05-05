@@ -43,6 +43,10 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
     }
   }
 
+  visitSuperExpr(expr: Expr.Super): void {
+    this.resolveLocal(expr, expr.keyword);
+  }
+
   private resolveStmt(stmt: Stmt.Stmt): void {
     stmt.accept(this);
   }
@@ -81,6 +85,11 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
       this.resolveExpr(stmt.superclass);
     }
 
+    if (stmt.superclass) {
+      this.beginScope();
+      this.peekScope().set("super", true);
+    }
+
     this.beginScope();
     this.peekScope().set("this", true);
 
@@ -93,6 +102,9 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
     }
 
     this.endScope();
+    if (stmt.superclass) {
+      this.endScope();
+    }
     this.currentClass = enclosingClass;
   }
 

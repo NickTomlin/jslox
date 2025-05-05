@@ -4,9 +4,8 @@ class Doughut {
   }
 }
 
-class BostonCream extends Doughut {
-    constructor() {
-        super();
+class BostonCream < Doughut {
+    init() {
         this.flavor = "Boston cream";
     }
 

@@ -10,6 +10,7 @@ import {
   Literal,
   Logical,
   Set,
+  Super,
   This,
   Unary,
   Variable,
@@ -60,6 +61,22 @@ export class Interpreter
     );
   }
 
+  visitSuperExpr(expr: Super) {
+    const distance = this.locals.get(expr);
+    const superclass = this.environment.getAt(distance!, "super") as LoxClass;
+    const object = this.environment.getAt(distance! - 1, "this");
+    const method = superclass.findMethod(expr.method.lexeme);
+
+    if (!method) {
+      throw new LoxRuntimeError(
+        expr.method,
+        `Undefined property '${expr.method.lexeme}'`,
+      );
+    }
+
+    return method.bind(object);
+  }
+
   visitThisExpr(expr: This): unknown {
     return this.lookupVariable(expr.keyword, expr);
   }
@@ -78,6 +95,11 @@ export class Interpreter
 
     this.environment.define(stmt.name.lexeme, null);
 
+    if (stmt.superclass) {
+      this.environment = new Environment(this.environment);
+      this.environment.define("super", superclass);
+    }
+
     const methods = new Map<string, LoxFunction>();
     for (const method of stmt.methods) {
       const fun = new LoxFunction(
@@ -89,6 +111,11 @@ export class Interpreter
     }
 
     const klass = new LoxClass(stmt.name.lexeme, superclass, methods);
+    if (superclass) {
+      // enclosing is always available
+      // since we assigned it above
+      this.environment = this.environment.enclosing!;
+    }
     this.environment.assign(stmt.name, klass);
   }
 
