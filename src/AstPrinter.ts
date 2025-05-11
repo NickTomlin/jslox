@@ -30,8 +30,7 @@ import {
 } from "./Stmt.ts";
 
 export class AstPrinter
-  implements ExpressionVisitor<string>, StatementVisitor<string>
-{
+  implements ExpressionVisitor<string>, StatementVisitor<string> {
   visitSuperExpr(expr: Super): string {
     return expr.accept(this);
   }

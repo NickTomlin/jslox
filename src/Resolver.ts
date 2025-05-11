@@ -6,7 +6,7 @@ import { Token } from "./Token.ts";
 const functionTypes = ["NONE", "FUNCTION", "METHOD", "INITIALIZER"] as const;
 type FunctionType = (typeof functionTypes)[number];
 
-const classType = ["NONE", "CLASS"] as const;
+const classType = ["NONE", "CLASS", "SUBCLASS"] as const;
 type ClassType = (typeof classType)[number];
 
 export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
@@ -44,6 +44,14 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
   }
 
   visitSuperExpr(expr: Expr.Super): void {
+    if (this.currentClass === "NONE") {
+      this.errors.push(new Error("Cannot use 'super' outside of a class."));
+    } else if (this.currentClass !== "SUBCLASS") {
+      this.errors.push(
+        new Error("Cannot use 'super' in a class with no superclass."),
+      );
+    }
+
     this.resolveLocal(expr, expr.keyword);
   }
 
@@ -82,6 +90,7 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
     }
 
     if (stmt.superclass) {
+      this.currentClass = "SUBCLASS";
       this.resolveExpr(stmt.superclass);
     }
 
