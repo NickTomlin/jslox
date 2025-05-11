@@ -87,6 +87,7 @@ export async function generate(args: string[]) {
     Literal: "value: unknown",
     Logical: "left: Expr, operator: Token, right: Expr",
     Set: "object: Expr, name: Token, value: Expr",
+    Super: "keyword: Token, method: Token",
     This: "keyword: Token",
     Unary: "operator: Token, right: Expr",
     Variable: "name: Token",
@@ -100,7 +101,7 @@ export async function generate(args: string[]) {
     "Stmt",
     {
       Block: "statements: Stmt[]",
-      Class: "name: Token, methods: Function[]",
+      Class: "name: Token, superclass: Variable | null, methods: Function[]",
       If: "condition: Expr, thenBranch: Stmt, elseBranch: Stmt | null",
       Expression: "expression: Expr",
       Function: "name: Token, params: Token[], body: Stmt[]",
@@ -109,7 +110,7 @@ export async function generate(args: string[]) {
       Var: "name: Token, initializer: Expr",
       While: "condition: Expr, body: Stmt",
     },
-    [`import { Expr } from "./Expr.ts";`],
+    [`import { Expr, Variable } from "./Expr.ts";`],
   );
 }
 

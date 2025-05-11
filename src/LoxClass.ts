@@ -6,6 +6,7 @@ import { LoxInstance } from "./LoxInstance.ts";
 export class LoxClass extends LoxCallable {
   constructor(
     readonly name: string,
+    readonly superclass: LoxClass | null,
     private readonly methods: Map<string, LoxFunction>,
   ) {
     super();
@@ -23,7 +24,15 @@ export class LoxClass extends LoxCallable {
   }
 
   findMethod(name: string): LoxFunction | null {
-    return this.methods.get(name) ?? null;
+    if (this.methods.has(name)) {
+      return this.methods.get(name) ?? null;
+    }
+
+    if (this.superclass) {
+      return this.superclass.findMethod(name);
+    }
+
+    return null;
   }
 
   override arity(): number {

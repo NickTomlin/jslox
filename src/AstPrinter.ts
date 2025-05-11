@@ -8,6 +8,7 @@ import {
   Literal,
   Logical,
   Set,
+  Super,
   This,
   Unary,
   Variable,
@@ -30,6 +31,9 @@ import {
 
 export class AstPrinter
   implements ExpressionVisitor<string>, StatementVisitor<string> {
+  visitSuperExpr(expr: Super): string {
+    return expr.accept(this);
+  }
   visitThisExpr(expr: This): string {
     return expr.accept(this);
   }

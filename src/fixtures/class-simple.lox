@@ -1,0 +1,12 @@
+// we should probably delete this after we test
+class Doughnut {
+  cook() {
+    print "Fry until golden brown.";
+  }
+}
+
+class BostonCream < Doughnut {}
+
+BostonCream().cook();
+// expected stdout:
+// Fry until golden brown.

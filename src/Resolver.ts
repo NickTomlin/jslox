@@ -6,7 +6,7 @@ import { Token } from "./Token.ts";
 const functionTypes = ["NONE", "FUNCTION", "METHOD", "INITIALIZER"] as const;
 type FunctionType = (typeof functionTypes)[number];
 
-const classType = ["NONE", "CLASS"] as const;
+const classType = ["NONE", "CLASS", "SUBCLASS"] as const;
 type ClassType = (typeof classType)[number];
 
 export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
@@ -43,6 +43,18 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
     }
   }
 
+  visitSuperExpr(expr: Expr.Super): void {
+    if (this.currentClass === "NONE") {
+      this.errors.push(new Error("Cannot use 'super' outside of a class."));
+    } else if (this.currentClass !== "SUBCLASS") {
+      this.errors.push(
+        new Error("Cannot use 'super' in a class with no superclass."),
+      );
+    }
+
+    this.resolveLocal(expr, expr.keyword);
+  }
+
   private resolveStmt(stmt: Stmt.Stmt): void {
     stmt.accept(this);
   }
@@ -73,6 +85,20 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
     this.declare(stmt.name);
     this.define(stmt.name);
 
+    if (stmt.superclass && stmt.name.lexeme === stmt.superclass.name.lexeme) {
+      this.errors.push(new Error("A class cannot inherit from itself."));
+    }
+
+    if (stmt.superclass) {
+      this.currentClass = "SUBCLASS";
+      this.resolveExpr(stmt.superclass);
+    }
+
+    if (stmt.superclass) {
+      this.beginScope();
+      this.peekScope().set("super", true);
+    }
+
     this.beginScope();
     this.peekScope().set("this", true);
 
@@ -85,6 +111,9 @@ export class Resolver implements Expr.Visitor<void>, Stmt.Visitor<void> {
     }
 
     this.endScope();
+    if (stmt.superclass) {
+      this.endScope();
+    }
     this.currentClass = enclosingClass;
   }
 
