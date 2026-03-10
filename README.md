@@ -15,12 +15,11 @@ This is a toy JS (Deno) implemention the lox language from
 ### Tests
 
 1. Run tests `deno run test`
-   - Ensure that you have `goldentests` installed, otherwise use
-     `deno run test:unit`
+   - Ensure that you have `ouro` installed, otherwise use `deno run test:unit`
 2. Run main `deno run -A src/main.ts`
 
-Note: This project uses [golden tests](https://github.com/jfecher/golden-tests).
-Install via the instructions then run `deno run test:golden`
+Note: This project uses [ouro](https://github.com/NickTomlin/ouro) for golden
+testing. Install via the instructions then run `deno run test:golden`
 
 ## Attribution
 

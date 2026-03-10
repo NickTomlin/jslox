@@ -17,5 +17,6 @@ class EarlyReturn {
 
 var foo = Foo();
 var bar = EarlyReturn();
-// expected stdout:
+// out:
 // <instance Foo>
+// :out

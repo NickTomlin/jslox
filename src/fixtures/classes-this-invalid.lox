@@ -2,6 +2,7 @@ print this;
 fun notAMethod() {
   print this;
 }
-// expected stderr:
+// err:
 // Cannot use 'this' outside of a class.
 // Cannot use 'this' outside of a class.
+// :err

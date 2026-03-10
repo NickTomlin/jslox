@@ -6,8 +6,10 @@ a = "assigned";
 print a; // OK, was assigned first.
 print b; // Error!
 
-// expected stdout:
+// out:
 // assigned
+// :out
 
-// expected stderr:
+// err:
 // [7]: Attempted to access "b" before it was initialized.
+// :err

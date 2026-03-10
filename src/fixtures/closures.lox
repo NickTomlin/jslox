@@ -11,6 +11,7 @@ fun makeCounter() {
 var counter = makeCounter();
 counter();
 counter(); 
-// expected stdout:
+// out:
 // 1
 // 2
+// :out

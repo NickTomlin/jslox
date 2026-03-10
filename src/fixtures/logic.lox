@@ -8,8 +8,9 @@ print "hi" or 2;
 print nil or "yes";
 print nil and "should-not-yes";
 
-// expected stdout:
+// out:
 // should-happen
 // hi
 // yes
 // null
+// :out

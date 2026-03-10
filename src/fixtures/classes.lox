@@ -11,6 +11,7 @@ class Breakfast {
 print Breakfast;
 var myBreakfast = Breakfast();
 myBreakfast.cook();
-// expected stdout:
+// out:
 // <class Breakfast>
 // Eggs a-fryin'!
+// :out

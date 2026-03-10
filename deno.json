@@ -6,7 +6,7 @@
     "dev": "deno run --watch src/main.ts",
     "test": "deno run test:unit && deno run test:golden",
     "test:unit": "deno test --allow-read",
-    "test:golden": "goldentests ./src/main.ts src/fixtures '// '",
+    "test:golden": "ouro",
     "test:watch": "deno test --allow-read --watch"
   },
   "exclude": [

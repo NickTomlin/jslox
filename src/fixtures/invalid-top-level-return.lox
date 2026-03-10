@@ -1,3 +1,4 @@
 return "at top level";
-// expected stderr:
+// err:
 // Cannot return from top-level code.
+// :err

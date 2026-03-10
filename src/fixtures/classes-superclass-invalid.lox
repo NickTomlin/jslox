@@ -7,6 +7,7 @@ class Eclair {
 
 super.cook();
 
-// expected stderr:
+// err:
 // Cannot use 'super' in a class with no superclass.
 // Cannot use 'super' outside of a class.
+// :err
