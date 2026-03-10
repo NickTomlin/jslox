@@ -8,5 +8,6 @@ class Doughnut {
 class BostonCream < Doughnut {}
 
 BostonCream().cook();
-// expected stdout:
+// out:
 // Fry until golden brown.
+// :out

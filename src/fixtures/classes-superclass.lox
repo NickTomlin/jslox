@@ -16,5 +16,6 @@ class BostonCream < Doughut {
 
 var doughnut = BostonCream();
 print doughnut.bake();
-// expected stdout:
+// out:
 // baked Boston cream with cream
+// :out

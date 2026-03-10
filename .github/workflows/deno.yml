@@ -39,12 +39,5 @@ jobs:
       - name: Run tests
         run: deno run test:unit
 
-      - name: Install Golden Tests
-        uses: baptiste0928/cargo-install@v3
-        with:
-          crate: goldentests
-          version: latest
-          features: binary
-
       - name: Run golden tests
-        run: deno run test:golden
+        uses: NickTomlin/ouro-action@v1

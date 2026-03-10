@@ -6,7 +6,8 @@ print i;
 print a;
 print b;
 
-// expected stdout:
+// out:
 // hello
 // 1
 // 2
+// :out

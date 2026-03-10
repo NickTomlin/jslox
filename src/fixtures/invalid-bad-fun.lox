@@ -3,5 +3,6 @@ fun bad() {
   var a = "second";
 }
 
-// expected stderr:
+// err:
 // Variable with this name already declared in this scope: a
+// :err
